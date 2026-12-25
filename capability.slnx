@@ -1,0 +1,29 @@
+<Solution>
+  <Folder Name="/search-campaign/api/">
+    <Project Path="src/Amiasea.Reseller.SearchCampaign.Api/Amiasea.Reseller.SearchCampaign.Api.csproj" />
+  </Folder>
+  <Folder Name="/search-campaign/contract/">
+    <Project Path="src/Amiasea.Reseller.SearchCampaign.Contract/Amiasea.Reseller.SearchCampaign.Contract.csproj" />
+  </Folder>
+  <Folder Name="/search-campaign/data/">
+    <Project Path="src/Amiasea.Reseller.SearchCampaign.Data/Amiasea.Reseller.SearchCampaign.Data.csproj" />
+  </Folder>
+  <Folder Name="/search-campaign/migration/">
+    <Project Path="src/Amiasea.Reseller.SearchCampaign.Data.Migration/Amiasea.Reseller.SearchCampaign.Data.Migration.csproj" />
+  </Folder>
+  <Folder Name="/search-campaign/gl-client/">
+    <Project Path="src/Amiasea.Reseller.SearchCampaign.GL.Client/Amiasea.Reseller.SearchCampaign.GL.Client.csproj" />
+  </Folder>
+  <Folder Name="/search-campaign/operation/">
+    <Project Path="src/Amiasea.Reseller.SearchCampaign.Operation/Amiasea.Reseller.SearchCampaign.Operation.csproj" />
+  </Folder>
+  <Folder Name="/search-campaign/test/">
+    <Project Path="src/Amiasea.Reseller.SearchCampaign.Test/Amiasea.Reseller.SearchCampaign.Test.csproj" />
+  </Folder>
+  <Folder Name="/search-campaign/ui/">
+    <Project Path="src/Amiasea.Reseller.SearchCampaign.Ui/Amiasea.Reseller.SearchCampaign.Ui.csproj" />
+  </Folder>
+  <Folder Name="/search-campaign/worker/">
+    <Project Path="src/Amiasea.Reseller.SearchCampaign.Worker/Amiasea.Reseller.SearchCampaign.Worker.csproj" />
+  </Folder>
+</Solution>
