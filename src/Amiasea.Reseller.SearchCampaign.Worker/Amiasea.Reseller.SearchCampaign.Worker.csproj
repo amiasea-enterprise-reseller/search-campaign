@@ -1,9 +1,24 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk.Worker">
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Azure.Messaging.ServiceBus" Version="17.0.2" />
+    <PackageReference Include="Azure.Identity" Version="1.21.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
+    <PackageReference Include="WolverineFx" Version="7.2.0" />
+    <PackageReference Include="WolverineFx.AzureServiceBus" Version="7.2.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Amiasea.Reseller.SearchCampaign.Contract\Amiasea.Reseller.SearchCampaign.Contract.csproj" />
+    <ProjectReference Include="..\Amiasea.Reseller.SearchCampaign.Processing\Amiasea.Reseller.SearchCampaign.Processing.csproj" />
+    <ProjectReference Include="..\..\..\common\src\Amiasea.Reseller.Common.ServiceDefaults\Amiasea.Reseller.Common.ServiceDefaults.csproj" />
+  </ItemGroup>
 
 </Project>

@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Amiasea.Reseller.SearchCampaign.Data.Migration.Migrations;
 
 [DbContext(typeof(SearchCampaignDbContext))]
-[Migration("20261225125334_InitialCreate")]
-partial class _20261225125334_InitialCreate
+[Migration("20261225144900_InitialCreate")]
+partial class _20261225144900_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -45,7 +45,7 @@ partial class _20261225125334_InitialCreate
 
                 b.HasIndex("ListingId");
 
-                b.ToTable("ListingMedia", "search-campaign");
+                b.ToTable("ListingMedia", "Campaign");
             });
 
         modelBuilder.Entity("Amiasea.Reseller.SearchCampaign.Data.Entity.AnalysisInstruction", b =>
@@ -752,7 +752,7 @@ partial class _20261225125334_InitialCreate
                 b.HasOne("Amiasea.Reseller.SearchCampaign.Data.Entity.Event.ListingValuationEvent", "ListingValuationEvent")
                     .WithOne()
                     .HasForeignKey("Amiasea.Reseller.SearchCampaign.Data.Entity.ListingValuation", "ListingValuationEventId")
-                    .OnDelete(DeleteBehavior.Cascade)
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
                 b.Navigation("ListingValuationEvent");

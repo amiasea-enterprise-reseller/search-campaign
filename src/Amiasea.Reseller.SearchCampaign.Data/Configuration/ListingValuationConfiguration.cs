@@ -24,6 +24,6 @@ public class ListingValuationConfiguration : IEntityTypeConfiguration<ListingVal
         builder.HasOne(x => x.ListingValuationEvent)
             .WithOne()
             .HasForeignKey<ListingValuation>(x => x.ListingValuationEventId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

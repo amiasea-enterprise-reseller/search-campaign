@@ -11,6 +11,9 @@
   <Folder Name="/search-campaign/migration/">
     <Project Path="src/Amiasea.Reseller.SearchCampaign.Data.Migration/Amiasea.Reseller.SearchCampaign.Data.Migration.csproj" />
   </Folder>
+  <Folder Name="/search-campaign/processing/">
+    <Project Path="src/Amiasea.Reseller.SearchCampaign.Processing/Amiasea.Reseller.SearchCampaign.Processing.csproj" />
+  </Folder>
   <Folder Name="/search-campaign/gl-client/">
     <Project Path="src/Amiasea.Reseller.SearchCampaign.GL.Client/Amiasea.Reseller.SearchCampaign.GL.Client.csproj" />
   </Folder>

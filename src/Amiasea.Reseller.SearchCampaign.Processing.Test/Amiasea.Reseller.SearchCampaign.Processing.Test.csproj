@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.Testing" Version="17.0.2" />
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="Moq" Version="4.20.72" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\common\src\Amiasea.Reseller.Common.Test\Amiasea.Reseller.Common.Test.csproj" />
+    <ProjectReference Include="..\Amiasea.Reseller.SearchCampaign.Contract\Amiasea.Reseller.SearchCampaign.Contract.csproj" />
+    <ProjectReference Include="..\Amiasea.Reseller.SearchCampaign.Data\Amiasea.Reseller.SearchCampaign.Data.csproj" />
+    <ProjectReference Include="..\Amiasea.Reseller.SearchCampaign.Processing\Amiasea.Reseller.SearchCampaign.Processing.csproj" />
+    <ProjectReference Include="..\..\..\..\aspire-capability-architect\src\Amiasea.Aspire.Capability.Architect.AppHost\Amiasea.Aspire.Capability.Architect.AppHost.csproj" IsAspireHost="true"/>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,76 @@
+using System.Text.Json;
+using Azure.Messaging.ServiceBus;
+using Amiasea.Reseller.SearchCampaign.Contract.Message;
+using Wolverine;
+
+namespace Amiasea.Reseller.SearchCampaign.Worker;
+
+public sealed class QualifyListingWorker(
+    ServiceBusClient client,
+    IServiceScopeFactory scopeFactory,
+    ILogger<QualifyListingWorker> logger) : BackgroundService
+{
+    private ServiceBusProcessor? _processor;
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        _processor = client.CreateProcessor(
+            queueName: "listing-qualification",
+            new ServiceBusProcessorOptions
+            {
+                MaxConcurrentCalls = 8,
+                AutoCompleteMessages = false
+            });
+
+        _processor.ProcessMessageAsync += HandleMessageAsync;
+        _processor.ProcessErrorAsync += HandleErrorAsync;
+
+        await _processor.StartProcessingAsync(stoppingToken);
+        await Task.Delay(Timeout.Infinite, stoppingToken);
+    }
+
+    private async Task HandleMessageAsync(ProcessMessageEventArgs args)
+    {
+        QualifyListingMessage? message;
+        try
+        {
+            message = ServiceBusMessageSerializer.Deserialize<QualifyListingMessage>(
+                args.Message.Body);
+        }
+        catch (JsonException ex)
+        {
+            logger.LogWarning(ex, "Invalid QualifyListing payload (MessageId: {MessageId})", args.Message.MessageId);
+            await args.DeadLetterMessageAsync(args.Message, "DeserializationFailed", ex.Message, args.CancellationToken);
+            return;
+        }
+
+        if (message is null)
+        {
+            await args.DeadLetterMessageAsync(args.Message, "NullPayload", "Deserialized message was null.", args.CancellationToken);
+            return;
+        }
+
+        await using var scope = scopeFactory.CreateAsyncScope();
+        var bus = scope.ServiceProvider.GetRequiredService<IMessageBus>();
+
+        await bus.InvokeAsync(message, args.CancellationToken);
+        await args.CompleteMessageAsync(args.Message, args.CancellationToken);
+    }
+
+    private Task HandleErrorAsync(ProcessErrorEventArgs args)
+    {
+        logger.LogError(args.Exception, "Service Bus error on {EntityPath} ({Source})",
+            args.EntityPath, args.ErrorSource);
+        return Task.CompletedTask;
+    }
+
+    public override async Task StopAsync(CancellationToken cancellationToken)
+    {
+        if (_processor is not null)
+        {
+            await _processor.StopProcessingAsync(cancellationToken);
+            await _processor.DisposeAsync();
+        }
+        await base.StopAsync(cancellationToken);
+    }
+}

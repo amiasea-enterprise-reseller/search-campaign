@@ -16,7 +16,7 @@ partial class SearchCampaignDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261225125334_InitialCreate";
+    public override string LastMigrationId => "20261225144900_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -47,7 +47,7 @@ partial class SearchCampaignDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ListingId");
 
-                b.ToTable("ListingMedia", "search-campaign");
+                b.ToTable("ListingMedia", "Campaign");
             });
 
         modelBuilder.Entity("Amiasea.Reseller.SearchCampaign.Data.Entity.AnalysisInstruction", b =>
@@ -754,7 +754,7 @@ partial class SearchCampaignDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Amiasea.Reseller.SearchCampaign.Data.Entity.Event.ListingValuationEvent", "ListingValuationEvent")
                     .WithOne()
                     .HasForeignKey("Amiasea.Reseller.SearchCampaign.Data.Entity.ListingValuation", "ListingValuationEventId")
-                    .OnDelete(DeleteBehavior.Cascade)
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
                 b.Navigation("ListingValuationEvent");

@@ -48,6 +48,9 @@ public class SearchCampaignDbContext(DbContextOptions<SearchCampaignDbContext> o
         modelBuilder.Entity<Listing>().UseTpcMappingStrategy().ToTable("Listings", "Campaign");
         modelBuilder.Entity<ItemizedProduct>().UseTpcMappingStrategy().ToTable("ItemizedProducts", "Campaign");
 
+        // ListingMedia belongs in Campaign schema alongside Listings
+        modelBuilder.Entity<Amiasea.Reseller.Common.Data.Entity.ListingMedia>().ToTable("ListingMedia", "Campaign");
+
         // TPT mapping for event hierarchy (same domain)
         modelBuilder.Entity<ListingAnalysisEvent>().UseTptMappingStrategy();
 

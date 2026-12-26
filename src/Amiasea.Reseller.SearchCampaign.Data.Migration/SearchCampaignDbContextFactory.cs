@@ -11,7 +11,7 @@ public class SearchCampaignDbContextFactory
             .UseSqlServer(options => {
                 options.MigrationsAssembly(typeof(SearchCampaignDbContextFactory).Assembly.GetName().Name);
 
-                options.MigrationsHistoryTable("__EFMigrationsHistory", "SearchCampaign");
+                options.MigrationsHistoryTable("__EFMigrationsHistory", "Campaign");
             })
             .Options;
 

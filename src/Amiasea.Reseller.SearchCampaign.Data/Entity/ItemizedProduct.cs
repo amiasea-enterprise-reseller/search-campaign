@@ -6,6 +6,9 @@ public class ItemizedProduct : Amiasea.Reseller.Common.Data.Entity.ItemizedProdu
 {
   public new Listing Listing { get; set; } = null!;
 
+  public string? PartNumber { get; set; }
+  public string? Condition { get; set; }
+
   public int ListingItemizationEventId { get; set; }
   public required ListingItemizationEvent ListingItemizationEvent { get; set; }
 }

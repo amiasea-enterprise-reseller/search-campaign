@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Amiasea.Reseller.SearchCampaign.Data.Migration.Migrations;
 
 /// <inheritdoc />
-public partial class _20261225125334_InitialCreate : Microsoft.EntityFrameworkCore.Migrations.Migration
+public partial class _20261225144900_InitialCreate : Microsoft.EntityFrameworkCore.Migrations.Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -241,7 +241,7 @@ public partial class _20261225125334_InitialCreate : Microsoft.EntityFrameworkCo
 
         migrationBuilder.CreateTable(
             name: "ListingMedia",
-            schema: "search-campaign",
+            schema: "Campaign",
             columns: table => new
             {
                 Id = table.Column<int>(type: "int", nullable: false)
@@ -452,7 +452,7 @@ public partial class _20261225125334_InitialCreate : Microsoft.EntityFrameworkCo
                     principalSchema: "Campaign",
                     principalTable: "ListingValuationEvents",
                     principalColumn: "Id",
-                    onDelete: ReferentialAction.Cascade);
+                    onDelete: ReferentialAction.Restrict);
             });
 
         migrationBuilder.CreateIndex(
@@ -514,7 +514,7 @@ public partial class _20261225125334_InitialCreate : Microsoft.EntityFrameworkCo
 
         migrationBuilder.CreateIndex(
             name: "IX_ListingMedia_ListingId",
-            schema: "search-campaign",
+            schema: "Campaign",
             table: "ListingMedia",
             column: "ListingId");
 
@@ -650,7 +650,7 @@ public partial class _20261225125334_InitialCreate : Microsoft.EntityFrameworkCo
 
         migrationBuilder.DropTable(
             name: "ListingMedia",
-            schema: "search-campaign");
+            schema: "Campaign");
 
         migrationBuilder.DropTable(
             name: "ListingStatusWorkflows",
