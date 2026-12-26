@@ -19,10 +19,20 @@ public sealed class SearchCampaignDiscoveryTestFixture
         DistributedApplication app,
         CancellationToken cancellationToken)
     {
+        var arguments = new InteractionInputCollection([
+            new InteractionInput
+            {
+                Name = "isolation-level-read-uncommitted",
+                InputType = InputType.Boolean,
+                Value = "true"
+            }
+        ]);
+
         return await AspireWorkflowTestFixture.StartAsync<TestInfrastructureOutput>(
             app,
             WorkflowResourceName,
-            cancellationToken);
+            cancellationToken,
+            arguments);
     }
 
     protected override string GetConnectionString(TestInfrastructureOutput output) =>

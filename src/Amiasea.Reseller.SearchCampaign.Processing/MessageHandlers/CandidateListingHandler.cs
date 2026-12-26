@@ -12,7 +12,7 @@ public sealed class CandidateListingHandler(ILogger<CandidateListingHandler> log
             "Candidate listing received. ListingId={ListingId}, Source={Source}",
             command.DiscoveredListingId, command.Source);
 
-        await bus.PublishAsync(new QualifyListingMessage(
+        await bus.PublishAsync(new ItemizeListingMessage(
             command.DiscoveredListingId,
             command.CorrelationId));
     }

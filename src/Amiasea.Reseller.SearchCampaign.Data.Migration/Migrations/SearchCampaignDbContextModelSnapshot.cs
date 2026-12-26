@@ -16,13 +16,13 @@ partial class SearchCampaignDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261225144900_InitialCreate";
+    public override string LastMigrationId => "20261226174905_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
-            .HasDefaultSchema("search-campaign")
+            .HasDefaultSchema("Campaign")
             .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
@@ -268,15 +268,21 @@ partial class SearchCampaignDbContextModelSnapshot : ModelSnapshot
                 var id = b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("int")
-                    .HasDefaultValueSql("NEXT VALUE FOR [search-campaign].[ItemizedProductSequence]");
+                    .HasDefaultValueSql("NEXT VALUE FOR [Campaign].[ItemizedProductSequence]");
 
                 SqlServerPropertyBuilderExtensions.UseSequence(id);
+
+                b.Property<string>("Condition")
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<int>("ListingId")
                     .HasColumnType("int");
 
                 b.Property<int>("ListingItemizationEventId")
                     .HasColumnType("int");
+
+                b.Property<string>("PartNumber")
+                    .HasColumnType("nvarchar(max)");
 
                 b.HasKey("Id");
 
@@ -294,13 +300,9 @@ partial class SearchCampaignDbContextModelSnapshot : ModelSnapshot
                 var id = b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("int")
-                    .HasDefaultValueSql("NEXT VALUE FOR [search-campaign].[ListingSequence]");
+                    .HasDefaultValueSql("NEXT VALUE FOR [Campaign].[ListingSequence]");
 
                 SqlServerPropertyBuilderExtensions.UseSequence(id);
-
-                b.Property<string>("AiValuationReasoning")
-                    .HasMaxLength(4000)
-                    .HasColumnType("nvarchar(4000)");
 
                 b.Property<decimal?>("AskingPrice")
                     .HasColumnType("decimal(18,2)");
@@ -333,8 +335,8 @@ partial class SearchCampaignDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(200)
                     .HasColumnType("nvarchar(200)");
 
-                b.Property<bool>("IsDeemedValuable")
-                    .HasColumnType("bit");
+                b.Property<int?>("ListingStatusWorkflowId")
+                    .HasColumnType("int");
 
                 b.Property<string>("ListingUrl")
                     .IsRequired()
@@ -363,16 +365,14 @@ partial class SearchCampaignDbContextModelSnapshot : ModelSnapshot
                 b.Property<int?>("SourceConfigId")
                     .HasColumnType("int");
 
-                b.Property<int>("Status")
-                    .HasColumnType("int");
-
-                b.Property<DateTime>("StatusChangedAt")
-                    .HasColumnType("datetime2");
-
                 b.Property<decimal?>("TotalEstimatedResaleValue")
                     .HasColumnType("decimal(18,2)");
 
                 b.HasKey("Id");
+
+                b.HasIndex("ListingStatusWorkflowId")
+                    .IsUnique()
+                    .HasFilter("[ListingStatusWorkflowId] IS NOT NULL");
 
                 b.HasIndex("SearchCampaignId");
 
@@ -391,11 +391,14 @@ partial class SearchCampaignDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<int>("AnalysisRunId")
+                b.Property<int?>("AnalysisRunId")
                     .HasColumnType("int");
 
                 b.Property<string>("CreatedBy")
                     .HasColumnType("nvarchar(max)");
+
+                b.Property<int>("ListingId")
+                    .HasColumnType("int");
 
                 b.Property<int>("ListingStatus")
                     .HasColumnType("int");
@@ -412,6 +415,8 @@ partial class SearchCampaignDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("AnalysisRunId");
+
+                b.HasIndex("ListingId");
 
                 b.ToTable("ListingStatusWorkflows", "Campaign");
             });
@@ -722,6 +727,11 @@ partial class SearchCampaignDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Amiasea.Reseller.SearchCampaign.Data.Entity.Listing", b =>
             {
+                b.HasOne("Amiasea.Reseller.SearchCampaign.Data.Entity.ListingStatusWorkflow", "ListingStatusWorkflow")
+                    .WithOne()
+                    .HasForeignKey("Amiasea.Reseller.SearchCampaign.Data.Entity.Listing", "ListingStatusWorkflowId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
                 b.HasOne("Amiasea.Reseller.SearchCampaign.Data.Entity.SearchCampaign", "SearchCampaign")
                     .WithMany("Listings")
                     .HasForeignKey("SearchCampaignId")
@@ -733,6 +743,8 @@ partial class SearchCampaignDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("SourceConfigId")
                     .OnDelete(DeleteBehavior.SetNull);
 
+                b.Navigation("ListingStatusWorkflow");
+
                 b.Navigation("SearchCampaign");
 
                 b.Navigation("SourceConfig");
@@ -743,10 +755,17 @@ partial class SearchCampaignDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Amiasea.Reseller.SearchCampaign.Data.Entity.AnalysisRun", "AnalysisRun")
                     .WithMany()
                     .HasForeignKey("AnalysisRunId")
-                    .OnDelete(DeleteBehavior.Restrict)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("Amiasea.Reseller.SearchCampaign.Data.Entity.Listing", "Listing")
+                    .WithMany()
+                    .HasForeignKey("ListingId")
+                    .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
                 b.Navigation("AnalysisRun");
+
+                b.Navigation("Listing");
             });
 
         modelBuilder.Entity("Amiasea.Reseller.SearchCampaign.Data.Entity.ListingValuation", b =>

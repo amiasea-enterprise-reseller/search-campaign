@@ -42,7 +42,7 @@ public class SearchCampaignDbContext(DbContextOptions<SearchCampaignDbContext> o
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.HasDefaultSchema("search-campaign");
+        modelBuilder.HasDefaultSchema("Campaign");
 
         // TPC mapping for common base types implemented in campaign domain
         modelBuilder.Entity<Listing>().UseTpcMappingStrategy().ToTable("Listings", "Campaign");

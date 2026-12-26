@@ -32,20 +32,13 @@ public class ListingConfiguration : IEntityTypeConfiguration<Listing>
         builder.Property(x => x.AskingPrice)
             .HasColumnType("decimal(18,2)");
 
-        builder.Property(x => x.Status)
-            .IsRequired();
-
-        builder.Property(x => x.StatusChangedAt)
-            .IsRequired();
-
-        builder.Property(x => x.IsDeemedValuable)
-            .IsRequired();
-
-        builder.Property(x => x.AiValuationReasoning)
-            .HasMaxLength(4000);
-
         builder.Property(x => x.TotalEstimatedResaleValue)
             .HasColumnType("decimal(18,2)");
+
+        builder.HasOne(x => x.ListingStatusWorkflow)
+            .WithOne()
+            .HasForeignKey<Listing>(x => x.ListingStatusWorkflowId)
+            .OnDelete(DeleteBehavior.NoAction);
 
         builder.Property(x => x.DiscoveredAt)
             .IsRequired();

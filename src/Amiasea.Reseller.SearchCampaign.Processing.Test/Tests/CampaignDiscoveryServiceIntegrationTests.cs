@@ -11,14 +11,21 @@ using Wolverine;
 
 namespace Amiasea.Reseller.SearchCampaign.Processing.Test;
 
+[Collection(SearchCampaignTestCollection.Name)]
 public sealed class CampaignDiscoveryServiceIntegrationTests(
     SearchCampaignDiscoveryTestFixture fixture)
-    : IClassFixture<SearchCampaignDiscoveryTestFixture>
 {
     [Fact]
     public async Task Campaign_Seed_Produces_Candidate_Messages_Ready_For_Next_Worker()
     {
         await using var db = fixture.CreateDbContext();
+        await db.Listings.ExecuteDeleteAsync();
+        await db.CampaignSourceAssignments.ExecuteDeleteAsync();
+        await db.SourceConfigs.ExecuteDeleteAsync();
+        await db.SourceProviders.ExecuteDeleteAsync();
+        await db.CampaignQuotaUsages.ExecuteDeleteAsync();
+        await db.CampaignQuotas.ExecuteDeleteAsync();
+        await db.SearchCampaigns.ExecuteDeleteAsync();
         var campaign = PanasonicCampaignSeed.CreateActiveCampaign();
         db.SearchCampaigns.Add(campaign);
         await db.SaveChangesAsync();
@@ -70,7 +77,6 @@ public sealed class CampaignDiscoveryServiceIntegrationTests(
         {
             Assert.Equal(campaign.Id, listing.SearchCampaignId);
             Assert.Equal(campaign.SourceAssignments.Single().SourceConfigId, listing.SourceConfigId);
-            Assert.Equal(ListingStatus.Discovered, listing.Status);
         });
 
         Assert.Equal(expectedResults.Length, publishedMessages.Count);

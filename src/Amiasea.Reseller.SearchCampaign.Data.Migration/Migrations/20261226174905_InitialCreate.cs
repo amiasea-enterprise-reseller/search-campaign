@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Amiasea.Reseller.SearchCampaign.Data.Migration.Migrations;
 
 /// <inheritdoc />
-public partial class _20261225144900_InitialCreate : Microsoft.EntityFrameworkCore.Migrations.Migration
+public partial class _20261226174905_InitialCreate : Microsoft.EntityFrameworkCore.Migrations.Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -14,16 +14,13 @@ public partial class _20261225144900_InitialCreate : Microsoft.EntityFrameworkCo
         migrationBuilder.EnsureSchema(
             name: "Campaign");
 
-        migrationBuilder.EnsureSchema(
-            name: "search-campaign");
-
         migrationBuilder.CreateSequence(
             name: "ItemizedProductSequence",
-            schema: "search-campaign");
+            schema: "Campaign");
 
         migrationBuilder.CreateSequence(
             name: "ListingSequence",
-            schema: "search-campaign");
+            schema: "Campaign");
 
         migrationBuilder.CreateTable(
             name: "AnalysisInstructions",
@@ -162,52 +159,6 @@ public partial class _20261225144900_InitialCreate : Microsoft.EntityFrameworkCo
             });
 
         migrationBuilder.CreateTable(
-            name: "Listings",
-            schema: "Campaign",
-            columns: table => new
-            {
-                Id = table.Column<int>(type: "int", nullable: false, defaultValueSql: "NEXT VALUE FOR [search-campaign].[ListingSequence]"),
-                SearchCampaignId = table.Column<int>(type: "int", nullable: false),
-                SourceConfigId = table.Column<int>(type: "int", nullable: true),
-                ListingUrl = table.Column<string>(type: "nvarchar(2048)", maxLength: 2048, nullable: false),
-                ExternalListingId = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
-                RawTitle = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: false),
-                RawDescription = table.Column<string>(type: "nvarchar(4000)", maxLength: 4000, nullable: true),
-                CurrencyCode = table.Column<string>(type: "nvarchar(3)", maxLength: 3, nullable: false, defaultValue: "USD"),
-                AskingPrice = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
-                PostedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
-                EndsAt = table.Column<DateTime>(type: "datetime2", nullable: true),
-                Status = table.Column<int>(type: "int", nullable: false),
-                StatusChangedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                SellerName = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
-                ContactEmail = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
-                ContactPhone = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                DirectMessageUrl = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                IsDeemedValuable = table.Column<bool>(type: "bit", nullable: false),
-                AiValuationReasoning = table.Column<string>(type: "nvarchar(4000)", maxLength: 4000, nullable: true),
-                TotalEstimatedResaleValue = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
-                DiscoveredAt = table.Column<DateTime>(type: "datetime2", nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_Listings", x => x.Id);
-                table.ForeignKey(
-                    name: "FK_Listings_SearchCampaigns_SearchCampaignId",
-                    column: x => x.SearchCampaignId,
-                    principalSchema: "Campaign",
-                    principalTable: "SearchCampaigns",
-                    principalColumn: "Id",
-                    onDelete: ReferentialAction.Cascade);
-                table.ForeignKey(
-                    name: "FK_Listings_SourceConfigs_SourceConfigId",
-                    column: x => x.SourceConfigId,
-                    principalSchema: "Campaign",
-                    principalTable: "SourceConfigs",
-                    principalColumn: "Id",
-                    onDelete: ReferentialAction.SetNull);
-            });
-
-        migrationBuilder.CreateTable(
             name: "Quotas",
             schema: "Campaign",
             columns: table => new
@@ -236,26 +187,6 @@ public partial class _20261225144900_InitialCreate : Microsoft.EntityFrameworkCo
                     column: x => x.SourceConfigId,
                     principalSchema: "Campaign",
                     principalTable: "SourceConfigs",
-                    principalColumn: "Id");
-            });
-
-        migrationBuilder.CreateTable(
-            name: "ListingMedia",
-            schema: "Campaign",
-            columns: table => new
-            {
-                Id = table.Column<int>(type: "int", nullable: false)
-                    .Annotation("SqlServer:Identity", "1, 1"),
-                ListingId = table.Column<int>(type: "int", nullable: true)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_ListingMedia", x => x.Id);
-                table.ForeignKey(
-                    name: "FK_ListingMedia_Listings_ListingId",
-                    column: x => x.ListingId,
-                    principalSchema: "Campaign",
-                    principalTable: "Listings",
                     principalColumn: "Id");
             });
 
@@ -301,6 +232,22 @@ public partial class _20261225144900_InitialCreate : Microsoft.EntityFrameworkCo
             });
 
         migrationBuilder.CreateTable(
+            name: "ItemizedProducts",
+            schema: "Campaign",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "int", nullable: false, defaultValueSql: "NEXT VALUE FOR [Campaign].[ItemizedProductSequence]"),
+                PartNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                Condition = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                ListingItemizationEventId = table.Column<int>(type: "int", nullable: false),
+                ListingId = table.Column<int>(type: "int", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_ItemizedProducts", x => x.Id);
+            });
+
+        migrationBuilder.CreateTable(
             name: "ListingAnalysisEvents",
             schema: "Campaign",
             columns: table => new
@@ -330,39 +277,6 @@ public partial class _20261225144900_InitialCreate : Microsoft.EntityFrameworkCo
                     principalTable: "AnalysisRuns",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Restrict);
-                table.ForeignKey(
-                    name: "FK_ListingAnalysisEvents_Listings_ListingId",
-                    column: x => x.ListingId,
-                    principalSchema: "Campaign",
-                    principalTable: "Listings",
-                    principalColumn: "Id",
-                    onDelete: ReferentialAction.Restrict);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "ListingStatusWorkflows",
-            schema: "Campaign",
-            columns: table => new
-            {
-                Id = table.Column<int>(type: "int", nullable: false)
-                    .Annotation("SqlServer:Identity", "1, 1"),
-                ListingStatus = table.Column<int>(type: "int", nullable: false),
-                AnalysisRunId = table.Column<int>(type: "int", nullable: false),
-                CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                PeriodStart = table.Column<DateTime>(type: "datetime2", nullable: false),
-                PeriodEnd = table.Column<DateTime>(type: "datetime2", nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_ListingStatusWorkflows", x => x.Id);
-                table.ForeignKey(
-                    name: "FK_ListingStatusWorkflows_AnalysisRuns_AnalysisRunId",
-                    column: x => x.AnalysisRunId,
-                    principalSchema: "Campaign",
-                    principalTable: "AnalysisRuns",
-                    principalColumn: "Id",
-                    onDelete: ReferentialAction.Restrict);
             });
 
         migrationBuilder.CreateTable(
@@ -385,26 +299,89 @@ public partial class _20261225144900_InitialCreate : Microsoft.EntityFrameworkCo
             });
 
         migrationBuilder.CreateTable(
-            name: "ItemizedProducts",
+            name: "ListingMedia",
             schema: "Campaign",
             columns: table => new
             {
-                Id = table.Column<int>(type: "int", nullable: false, defaultValueSql: "NEXT VALUE FOR [search-campaign].[ItemizedProductSequence]"),
-                ListingItemizationEventId = table.Column<int>(type: "int", nullable: false),
-                ListingId = table.Column<int>(type: "int", nullable: false)
+                Id = table.Column<int>(type: "int", nullable: false)
+                    .Annotation("SqlServer:Identity", "1, 1"),
+                ListingId = table.Column<int>(type: "int", nullable: true)
             },
             constraints: table =>
             {
-                table.PrimaryKey("PK_ItemizedProducts", x => x.Id);
+                table.PrimaryKey("PK_ListingMedia", x => x.Id);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "Listings",
+            schema: "Campaign",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "int", nullable: false, defaultValueSql: "NEXT VALUE FOR [Campaign].[ListingSequence]"),
+                SearchCampaignId = table.Column<int>(type: "int", nullable: false),
+                SourceConfigId = table.Column<int>(type: "int", nullable: true),
+                ListingUrl = table.Column<string>(type: "nvarchar(2048)", maxLength: 2048, nullable: false),
+                ExternalListingId = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                RawTitle = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: false),
+                RawDescription = table.Column<string>(type: "nvarchar(4000)", maxLength: 4000, nullable: true),
+                CurrencyCode = table.Column<string>(type: "nvarchar(3)", maxLength: 3, nullable: false, defaultValue: "USD"),
+                AskingPrice = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
+                PostedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                EndsAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                ListingStatusWorkflowId = table.Column<int>(type: "int", nullable: true),
+                SellerName = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
+                ContactEmail = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
+                ContactPhone = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                DirectMessageUrl = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                TotalEstimatedResaleValue = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
+                DiscoveredAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_Listings", x => x.Id);
                 table.ForeignKey(
-                    name: "FK_ItemizedProducts_ListingItemizationEvents_ListingItemizationEventId",
-                    column: x => x.ListingItemizationEventId,
+                    name: "FK_Listings_SearchCampaigns_SearchCampaignId",
+                    column: x => x.SearchCampaignId,
                     principalSchema: "Campaign",
-                    principalTable: "ListingItemizationEvents",
+                    principalTable: "SearchCampaigns",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
                 table.ForeignKey(
-                    name: "FK_ItemizedProducts_Listings_ListingId",
+                    name: "FK_Listings_SourceConfigs_SourceConfigId",
+                    column: x => x.SourceConfigId,
+                    principalSchema: "Campaign",
+                    principalTable: "SourceConfigs",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.SetNull);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "ListingStatusWorkflows",
+            schema: "Campaign",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "int", nullable: false)
+                    .Annotation("SqlServer:Identity", "1, 1"),
+                ListingId = table.Column<int>(type: "int", nullable: false),
+                ListingStatus = table.Column<int>(type: "int", nullable: false),
+                AnalysisRunId = table.Column<int>(type: "int", nullable: true),
+                CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                PeriodStart = table.Column<DateTime>(type: "datetime2", nullable: false),
+                PeriodEnd = table.Column<DateTime>(type: "datetime2", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_ListingStatusWorkflows", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_ListingStatusWorkflows_AnalysisRuns_AnalysisRunId",
+                    column: x => x.AnalysisRunId,
+                    principalSchema: "Campaign",
+                    principalTable: "AnalysisRuns",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Restrict);
+                table.ForeignKey(
+                    name: "FK_ListingStatusWorkflows_Listings_ListingId",
                     column: x => x.ListingId,
                     principalSchema: "Campaign",
                     principalTable: "Listings",
@@ -519,6 +496,14 @@ public partial class _20261225144900_InitialCreate : Microsoft.EntityFrameworkCo
             column: "ListingId");
 
         migrationBuilder.CreateIndex(
+            name: "IX_Listings_ListingStatusWorkflowId",
+            schema: "Campaign",
+            table: "Listings",
+            column: "ListingStatusWorkflowId",
+            unique: true,
+            filter: "[ListingStatusWorkflowId] IS NOT NULL");
+
+        migrationBuilder.CreateIndex(
             name: "IX_Listings_SearchCampaignId",
             schema: "Campaign",
             table: "Listings",
@@ -535,6 +520,12 @@ public partial class _20261225144900_InitialCreate : Microsoft.EntityFrameworkCo
             schema: "Campaign",
             table: "ListingStatusWorkflows",
             column: "AnalysisRunId");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ListingStatusWorkflows_ListingId",
+            schema: "Campaign",
+            table: "ListingStatusWorkflows",
+            column: "ListingId");
 
         migrationBuilder.CreateIndex(
             name: "IX_ListingValuationEvents_ListingValuationId",
@@ -612,6 +603,54 @@ public partial class _20261225144900_InitialCreate : Microsoft.EntityFrameworkCo
             onDelete: ReferentialAction.Restrict);
 
         migrationBuilder.AddForeignKey(
+            name: "FK_ItemizedProducts_ListingItemizationEvents_ListingItemizationEventId",
+            schema: "Campaign",
+            table: "ItemizedProducts",
+            column: "ListingItemizationEventId",
+            principalSchema: "Campaign",
+            principalTable: "ListingItemizationEvents",
+            principalColumn: "Id",
+            onDelete: ReferentialAction.Cascade);
+
+        migrationBuilder.AddForeignKey(
+            name: "FK_ItemizedProducts_Listings_ListingId",
+            schema: "Campaign",
+            table: "ItemizedProducts",
+            column: "ListingId",
+            principalSchema: "Campaign",
+            principalTable: "Listings",
+            principalColumn: "Id",
+            onDelete: ReferentialAction.Cascade);
+
+        migrationBuilder.AddForeignKey(
+            name: "FK_ListingAnalysisEvents_Listings_ListingId",
+            schema: "Campaign",
+            table: "ListingAnalysisEvents",
+            column: "ListingId",
+            principalSchema: "Campaign",
+            principalTable: "Listings",
+            principalColumn: "Id",
+            onDelete: ReferentialAction.Restrict);
+
+        migrationBuilder.AddForeignKey(
+            name: "FK_ListingMedia_Listings_ListingId",
+            schema: "Campaign",
+            table: "ListingMedia",
+            column: "ListingId",
+            principalSchema: "Campaign",
+            principalTable: "Listings",
+            principalColumn: "Id");
+
+        migrationBuilder.AddForeignKey(
+            name: "FK_Listings_ListingStatusWorkflows_ListingStatusWorkflowId",
+            schema: "Campaign",
+            table: "Listings",
+            column: "ListingStatusWorkflowId",
+            principalSchema: "Campaign",
+            principalTable: "ListingStatusWorkflows",
+            principalColumn: "Id");
+
+        migrationBuilder.AddForeignKey(
             name: "FK_ListingValuationEvents_ListingValuations_ListingValuationId",
             schema: "Campaign",
             table: "ListingValuationEvents",
@@ -640,6 +679,21 @@ public partial class _20261225144900_InitialCreate : Microsoft.EntityFrameworkCo
             schema: "Campaign",
             table: "ListingValuations");
 
+        migrationBuilder.DropForeignKey(
+            name: "FK_Listings_SearchCampaigns_SearchCampaignId",
+            schema: "Campaign",
+            table: "Listings");
+
+        migrationBuilder.DropForeignKey(
+            name: "FK_Listings_SourceConfigs_SourceConfigId",
+            schema: "Campaign",
+            table: "Listings");
+
+        migrationBuilder.DropForeignKey(
+            name: "FK_ListingStatusWorkflows_Listings_ListingId",
+            schema: "Campaign",
+            table: "ListingStatusWorkflows");
+
         migrationBuilder.DropTable(
             name: "CampaignSourceAssignments",
             schema: "Campaign");
@@ -650,10 +704,6 @@ public partial class _20261225144900_InitialCreate : Microsoft.EntityFrameworkCo
 
         migrationBuilder.DropTable(
             name: "ListingMedia",
-            schema: "Campaign");
-
-        migrationBuilder.DropTable(
-            name: "ListingStatusWorkflows",
             schema: "Campaign");
 
         migrationBuilder.DropTable(
@@ -689,14 +739,6 @@ public partial class _20261225144900_InitialCreate : Microsoft.EntityFrameworkCo
             schema: "Campaign");
 
         migrationBuilder.DropTable(
-            name: "AnalysisRuns",
-            schema: "Campaign");
-
-        migrationBuilder.DropTable(
-            name: "Listings",
-            schema: "Campaign");
-
-        migrationBuilder.DropTable(
             name: "SearchCampaigns",
             schema: "Campaign");
 
@@ -708,12 +750,24 @@ public partial class _20261225144900_InitialCreate : Microsoft.EntityFrameworkCo
             name: "SourceProviders",
             schema: "Campaign");
 
+        migrationBuilder.DropTable(
+            name: "Listings",
+            schema: "Campaign");
+
+        migrationBuilder.DropTable(
+            name: "ListingStatusWorkflows",
+            schema: "Campaign");
+
+        migrationBuilder.DropTable(
+            name: "AnalysisRuns",
+            schema: "Campaign");
+
         migrationBuilder.DropSequence(
             name: "ItemizedProductSequence",
-            schema: "search-campaign");
+            schema: "Campaign");
 
         migrationBuilder.DropSequence(
             name: "ListingSequence",
-            schema: "search-campaign");
+            schema: "Campaign");
     }
 }

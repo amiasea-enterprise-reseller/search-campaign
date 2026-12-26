@@ -165,8 +165,6 @@ namespace Amiasea.Reseller.SearchCampaign.Processing.Services;
             RawDescription = result.RawDescription,
             CurrencyCode = result.CurrencyCode,
             AskingPrice = result.AskingPrice,
-            Status = ListingStatus.Discovered,
-            StatusChangedAt = DateTime.UtcNow,
             SellerName = result.SellerName,
             DiscoveredAt = DateTime.UtcNow,
         };

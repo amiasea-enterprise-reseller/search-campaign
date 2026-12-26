@@ -14,9 +14,15 @@ public class ListingStatusWorkflowConfiguration : IEntityTypeConfiguration<Listi
 
         builder.Property(x => x.Id).ValueGeneratedOnAdd();
 
+        builder.HasOne(x => x.Listing)
+            .WithMany()
+            .HasForeignKey(x => x.ListingId)
+            .OnDelete(DeleteBehavior.Cascade);
+
         builder.HasOne(x => x.AnalysisRun)
             .WithMany()
             .HasForeignKey(x => x.AnalysisRunId)
+            .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.Property(x => x.ListingStatus)

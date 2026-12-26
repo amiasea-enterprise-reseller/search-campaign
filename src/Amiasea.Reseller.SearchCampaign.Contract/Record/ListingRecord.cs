@@ -12,13 +12,9 @@ public sealed record ListingRecord(
     decimal? AskingPrice,
     DateTime? PostedAt,
     DateTime? EndsAt,
-    int Status,
-    DateTime StatusChangedAt,
     string? SellerName,
     string? ContactEmail,
     string? ContactPhone,
     string? DirectMessageUrl,
-    bool IsDeemedValuable,
-    string? AiValuationReasoning,
     decimal? TotalEstimatedResaleValue,
     DateTime DiscoveredAt);

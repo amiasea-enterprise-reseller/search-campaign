@@ -12,22 +12,24 @@ internal static class ListingStatusTransitions
         ListingStatus status,
         string reason)
     {
-        if (listing.Status == status)
+        var current = listing.ListingStatusWorkflow?.ListingStatus;
+        if (current == status)
         {
             return;
         }
 
         var changedAt = DateTime.UtcNow;
-        db.ListingStatusWorkflows.Add(new ListingStatusWorkflow
+        var workflow = new ListingStatusWorkflow
         {
             Id = 0,
+            ListingId = listing.Id,
+            Listing = listing,
             ListingStatus = status,
-            AnalysisRunId = 0,
-            AnalysisRun = null!,
             PeriodStart = changedAt,
             PeriodEnd = changedAt
-        });
-        listing.Status = status;
-        listing.StatusChangedAt = changedAt;
+        };
+        db.ListingStatusWorkflows.Add(workflow);
+        listing.ListingStatusWorkflow = workflow;
+        listing.ListingStatusWorkflowId = workflow.Id;
     }
 }

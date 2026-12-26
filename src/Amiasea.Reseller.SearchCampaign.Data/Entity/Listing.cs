@@ -34,8 +34,8 @@ public class Listing : Amiasea.Reseller.Common.Data.Entity.Listing
     public DateTime? PostedAt { get; set; }
     public DateTime? EndsAt { get; set; }
 
-    public ListingStatus Status { get; set; } = ListingStatus.Discovered;
-    public DateTime StatusChangedAt { get; set; } = DateTime.UtcNow;
+    public int? ListingStatusWorkflowId { get; set; }
+    public ListingStatusWorkflow? ListingStatusWorkflow { get; set; }
 
     // Seller & Contact Information
     [MaxLength(150)]
@@ -46,9 +46,7 @@ public class Listing : Amiasea.Reseller.Common.Data.Entity.Listing
     public string? ContactPhone { get; set; }
     public string? DirectMessageUrl { get; set; }
 
-    // AI Evaluation Summary
-    public bool IsDeemedValuable { get; set; }
-    public string? AiValuationReasoning { get; set; }
+    // AI Evaluation Summary moved to ListingStatusWorkflow
 
     [Column(TypeName = "decimal(18,2)")]
     public decimal? TotalEstimatedResaleValue { get; set; }
