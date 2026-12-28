@@ -1,35 +1,23 @@
-using System.Text.Json;
-using Microsoft.EntityFrameworkCore;
 using Amiasea.Reseller.SearchCampaign.Contract.AI;
-using Amiasea.Reseller.SearchCampaign.Contract.Message;
+using Amiasea.Reseller.SearchCampaign.Contract.Message.Data;
+using Amiasea.Reseller.SearchCampaign.Contract.Message.Processing;
 using Amiasea.Reseller.SearchCampaign.Contract.Record;
-using Amiasea.Reseller.SearchCampaign.Data;
-using Amiasea.Reseller.SearchCampaign.Data.Entity;
-using Amiasea.Reseller.SearchCampaign.Processing.Mappings;
 using Wolverine;
 
 namespace Amiasea.Reseller.SearchCampaign.Processing.Services;
 
-    public sealed class SearchCampaignService(
-        SearchCampaignDbContext db,
-        IListingDiscoveryAgent discoveryAgent,
-        IMessageBus messageBus,
-        ContractEntityMapper mapper,
-        CampaignQuotaService quotaService)
+public sealed class SearchCampaignService(
+    IListingDiscoveryAgent discoveryAgent,
+    IMessageBus messageBus)
 {
-    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
-
-    public async Task<IReadOnlyList<Listing>> DiscoverAsync(
+    public async Task<IReadOnlyList<DiscoveredListingRecord>> DiscoverAsync(
         int campaignId,
         string? correlationId,
         CancellationToken cancellationToken)
     {
-        var campaign = await db.SearchCampaigns
-            .Include(item => item.Targets)
-            .Include(item => item.SourceAssignments)
-                .ThenInclude(source => source.SourceConfig)
-                    .ThenInclude(config => config.SourceProvider)
-            .SingleOrDefaultAsync(item => item.Id == campaignId, cancellationToken)
+        var campaign = await messageBus.InvokeAsync<SearchCampaignAggregateRecord>(
+            new SearchCampaignDetailsQuery(campaignId, correlationId),
+            cancellationToken)
             ?? throw new KeyNotFoundException($"Search campaign {campaignId} was not found.");
 
         if (!campaign.IsActive)
@@ -37,67 +25,43 @@ namespace Amiasea.Reseller.SearchCampaign.Processing.Services;
             throw new InvalidOperationException($"Search campaign {campaignId} is inactive.");
         }
 
-        var assignments = campaign.SourceAssignments
-            .Where(assignment => assignment.IsEnabled &&
-                                 assignment.SourceConfig.IsEnabled &&
-                                 assignment.SourceConfig.SourceProvider.IsEnabled)
-            .ToArray();
-
+        var assignments = campaign.SourceAssignments.ToArray();
         if (assignments.Length == 0)
         {
             throw new InvalidOperationException(
                 $"Search campaign {campaignId} has no enabled source assignments.");
         }
 
-        var sourceConfigLookup = assignments
-            .ToDictionary(assignment => assignment.SourceConfigId,
-                          assignment => assignment.SourceConfig);
-
         var sourceConfigIds = assignments
-            .Select(assignment => assignment.SourceConfigId)
+            .Select(assignment => assignment.Id)
             .Distinct()
             .ToArray();
 
-        var existingListings = await db.Listings
-            .AsNoTracking()
-            .Where(listing => sourceConfigIds.Contains(listing.SourceConfigId.Value))
-            .Select(listing => new
-            {
-                listing.SourceConfigId,
-                listing.ExternalListingId,
-                listing.ListingUrl
-            })
-            .ToArrayAsync(cancellationToken);
-
-        var listingIdentities = existingListings
-            .Select(listing => GetIdentity(
-                sourceConfigLookup[listing.SourceConfigId.Value].SourceProviderId,
-                listing.ExternalListingId,
-                listing.ListingUrl))
+        var listingIdentities = (await messageBus.InvokeAsync<ListingIdentitySet>(
+                new ExistingListingIdentitiesQuery(sourceConfigIds, correlationId),
+                cancellationToken))
+            .Identities
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        var discovered = new List<(Listing Listing, string SourceCode)>();
+        var discovered = new List<(DiscoveredListingRecord Record, int SourceConfigId, string SourceCode, string Identity)>();
         var runStartedAt = DateTime.UtcNow;
 
         foreach (var assignment in assignments)
         {
             foreach (var target in campaign.Targets)
             {
-                await quotaService.ConsumeAsync(
-                    campaign.Id,
-                    assignment.SourceConfigId,
-                    CampaignQuotaMetric.SearchRequests,
-                    1,
-                    runStartedAt,
-                    cancellationToken);
+                await messageBus.PublishAsync(
+                    new QuotaUsageRecordMessage(
+                        campaign.Campaign.Id,
+                        assignment.Id,
+                        CampaignQuotaMetricRecord.SearchRequests,
+                        1,
+                        runStartedAt,
+                        correlationId));
 
-                var campaignRecord = mapper.ToRecord(campaign);
-                var targetRecord = mapper.ToRecord(target);
-                var sourceRecord = new SearchSourceRecord(
-                    assignment.SourceConfig.Id,
-                    assignment.SourceConfig.SourceProviderId,
-                    assignment.SourceConfig.SourceProvider.Code,
-                    assignment.AssignmentInstructions);
+                var campaignRecord = campaign.Campaign;
+                var targetRecord = target;
+                var sourceRecord = assignment;
 
                 var results = await discoveryAgent.SearchAsync(
                     campaignRecord,
@@ -107,67 +71,56 @@ namespace Amiasea.Reseller.SearchCampaign.Processing.Services;
 
                 foreach (var result in results)
                 {
-                    if (!listingIdentities.Add(GetIdentity(
-                            assignment.SourceConfig.SourceProviderId,
-                            result.ExternalListingId,
-                            result.ListingUrl)))
+                    var identity = GetIdentity(
+                        assignment.SourceProviderId,
+                        result.ExternalListingId,
+                        result.ListingUrl);
+
+                    if (!listingIdentities.Add(identity))
                     {
                         continue;
                     }
 
-                    discovered.Add((
-                        MapListing(result, campaign.Id, assignment.SourceConfigId),
-                        assignment.SourceConfig.SourceProvider.Code));
+                    discovered.Add((result, assignment.Id, assignment.SourceProviderCode, identity));
                 }
             }
         }
 
-        foreach (var sourceGroup in discovered.GroupBy(item => item.Listing.SourceConfigId.Value))
+        foreach (var sourceGroup in discovered.GroupBy(item => item.SourceConfigId))
         {
-            await quotaService.ConsumeAsync(
-                campaign.Id,
-                sourceGroup.Key,
-                CampaignQuotaMetric.CandidateListings,
-                sourceGroup.Count(),
-                runStartedAt,
-                cancellationToken);
+            await messageBus.PublishAsync(
+                new QuotaUsageRecordMessage(
+                    campaign.Campaign.Id,
+                    sourceGroup.Key,
+                    CampaignQuotaMetricRecord.CandidateListings,
+                    sourceGroup.Count(),
+                    runStartedAt,
+                    correlationId));
         }
-
-        db.Listings.AddRange(discovered.Select(item => item.Listing));
-        await db.SaveChangesAsync(cancellationToken);
 
         var messageCorrelationId = correlationId ?? Guid.NewGuid().ToString("N");
-        foreach (var (listing, sourceCode) in discovered)
+
+        foreach (var (record, sourceConfigId, sourceCode, _) in discovered)
         {
-            await messageBus.PublishAsync(new CandidateListingMessage(
-                listing.Id,
-                sourceCode,
-                listing.ExternalListingId,
-                messageCorrelationId));
+            var listingId = await messageBus.InvokeAsync<int>(
+                new DiscoveredListingRegistrationInfoMessage(
+                    campaign.Campaign.Id,
+                    record,
+                    messageCorrelationId,
+                    sourceConfigId),
+                cancellationToken);
+
+            await messageBus.PublishAsync(
+                new CandidateRegistrationInfoMessage(listingId, sourceCode, record.ExternalListingId, messageCorrelationId));
+            await messageBus.PublishAsync(
+                new CandidateAnalysisRequestMessage(
+                    listingId,
+                    sourceCode,
+                    record.ExternalListingId,
+                    messageCorrelationId));
         }
 
-        return discovered.Select(item => item.Listing).ToArray();
-    }
-
-    private static Listing MapListing(
-        DiscoveredListingRecord result,
-        int campaignId,
-        int sourceConfigId)
-    {
-        return new Listing
-        {
-            Id = 0,
-            SearchCampaignId = campaignId,
-            SourceConfigId = sourceConfigId,
-            ListingUrl = result.ListingUrl,
-            ExternalListingId = result.ExternalListingId,
-            RawTitle = result.RawTitle,
-            RawDescription = result.RawDescription,
-            CurrencyCode = result.CurrencyCode,
-            AskingPrice = result.AskingPrice,
-            SellerName = result.SellerName,
-            DiscoveredAt = DateTime.UtcNow,
-        };
+        return discovered.Select(item => item.Record).ToArray();
     }
 
     private static string GetIdentity(

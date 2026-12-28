@@ -4,7 +4,7 @@ using Amiasea.Reseller.SearchCampaign.Data.Entity;
 
 namespace Amiasea.Reseller.SearchCampaign.Data.Configuration;
 
-public class AnalysisInstructionConfiguration : IEntityTypeConfiguration<AnalysisInstruction>
+public class AnalysisInstructionConfiguration
 {
     public void Configure(EntityTypeBuilder<AnalysisInstruction> builder)
     {
@@ -35,5 +35,10 @@ public class AnalysisInstructionConfiguration : IEntityTypeConfiguration<Analysi
         builder.Property(x => x.IsActive)
             .IsRequired()
             .HasDefaultValue(true);
+
+        builder.Property(x => x.Kind)
+            .HasConversion<string>()
+            .HasMaxLength(40)
+            .IsRequired();
     }
 }

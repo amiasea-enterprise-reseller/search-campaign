@@ -16,7 +16,7 @@ partial class SearchCampaignDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261226174905_InitialCreate";
+    public override string LastMigrationId => "20261228011959_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -66,6 +66,11 @@ partial class SearchCampaignDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("bit")
                     .HasDefaultValue(true);
 
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)");
+
                 b.Property<string>("ModelName")
                     .IsRequired()
                     .HasMaxLength(200)
@@ -98,19 +103,7 @@ partial class SearchCampaignDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<int>("ListingItemizationEventId")
-                    .HasColumnType("int");
-
-                b.Property<int>("ListingValuationEventId")
-                    .HasColumnType("int");
-
                 b.HasKey("Id");
-
-                b.HasIndex("ListingItemizationEventId")
-                    .IsUnique();
-
-                b.HasIndex("ListingValuationEventId")
-                    .IsUnique();
 
                 b.ToTable("AnalysisRuns", "Campaign");
             });
@@ -433,16 +426,10 @@ partial class SearchCampaignDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
 
-                b.Property<int>("ListingValuationEventId")
-                    .HasColumnType("int");
-
                 b.Property<decimal>("Value")
                     .HasColumnType("decimal(18,2)");
 
                 b.HasKey("Id");
-
-                b.HasIndex("ListingValuationEventId")
-                    .IsUnique();
 
                 b.ToTable("ListingValuations", "Campaign");
             });
@@ -614,25 +601,6 @@ partial class SearchCampaignDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("ListingId");
             });
 
-        modelBuilder.Entity("Amiasea.Reseller.SearchCampaign.Data.Entity.AnalysisRun", b =>
-            {
-                b.HasOne("Amiasea.Reseller.SearchCampaign.Data.Entity.Event.ListingItemizationEvent", "ListingItemizationEvent")
-                    .WithOne()
-                    .HasForeignKey("Amiasea.Reseller.SearchCampaign.Data.Entity.AnalysisRun", "ListingItemizationEventId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
-
-                b.HasOne("Amiasea.Reseller.SearchCampaign.Data.Entity.Event.ListingValuationEvent", "ListingValuationEvent")
-                    .WithOne()
-                    .HasForeignKey("Amiasea.Reseller.SearchCampaign.Data.Entity.AnalysisRun", "ListingValuationEventId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
-
-                b.Navigation("ListingItemizationEvent");
-
-                b.Navigation("ListingValuationEvent");
-            });
-
         modelBuilder.Entity("Amiasea.Reseller.SearchCampaign.Data.Entity.CampaignQuota", b =>
             {
                 b.HasOne("Amiasea.Reseller.SearchCampaign.Data.Entity.SearchCampaign", "SearchCampaign")
@@ -766,17 +734,6 @@ partial class SearchCampaignDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("AnalysisRun");
 
                 b.Navigation("Listing");
-            });
-
-        modelBuilder.Entity("Amiasea.Reseller.SearchCampaign.Data.Entity.ListingValuation", b =>
-            {
-                b.HasOne("Amiasea.Reseller.SearchCampaign.Data.Entity.Event.ListingValuationEvent", "ListingValuationEvent")
-                    .WithOne()
-                    .HasForeignKey("Amiasea.Reseller.SearchCampaign.Data.Entity.ListingValuation", "ListingValuationEventId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
-
-                b.Navigation("ListingValuationEvent");
             });
 
         modelBuilder.Entity("Amiasea.Reseller.SearchCampaign.Data.Entity.SearchTarget", b =>

@@ -1,0 +1,13 @@
+@inherits LayoutComponentBase
+
+<div class="search-campaign-shell">
+    <nav class="sub-nav mb-3" aria-label="Search campaign">
+        <NavLink class="btn btn-sm btn-outline-primary me-1" href="/search-campaign" Match="NavLinkMatch.All">Campaigns</NavLink>
+        <NavLink class="btn btn-sm btn-outline-primary me-1" href="/search-campaign/listings">Listings</NavLink>
+        <NavLink class="btn btn-sm btn-outline-primary me-1" href="/search-campaign/sources">Sources</NavLink>
+        <NavLink class="btn btn-sm btn-outline-primary" href="/search-campaign/instructions">Instructions</NavLink>
+    </nav>
+    <div class="capability-content">
+        @Body
+    </div>
+</div>

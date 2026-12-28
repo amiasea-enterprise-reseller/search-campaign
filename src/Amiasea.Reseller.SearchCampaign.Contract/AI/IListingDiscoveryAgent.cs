@@ -10,3 +10,10 @@ public interface IListingDiscoveryAgent
         SearchSourceRecord source,
         CancellationToken cancellationToken);
 }
+
+public sealed record DiscoverListingsRequest(
+    SearchCampaignRecord Campaign,
+    SearchTargetRecord Target,
+    SearchSourceRecord Source);
+
+public sealed record DiscoverListingsResult(IReadOnlyList<DiscoveredListingRecord> Listings);

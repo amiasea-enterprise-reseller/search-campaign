@@ -4,7 +4,7 @@ using Amiasea.Reseller.SearchCampaign.Data.Entity.Event;
 
 namespace Amiasea.Reseller.SearchCampaign.Data.Configuration;
 
-public class ListingAnalysisEventConfiguration : IEntityTypeConfiguration<ListingAnalysisEvent>
+public class ListingAnalysisEventConfiguration
 {
     public void Configure(EntityTypeBuilder<ListingAnalysisEvent> builder)
     {

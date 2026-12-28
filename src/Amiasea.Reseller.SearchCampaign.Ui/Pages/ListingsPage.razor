@@ -1,0 +1,102 @@
+@page "/search-campaign/listings"
+@layout SearchCampaignLayout
+@rendermode InteractiveServer
+@inherits SearchCampaignPageBase
+@inject ISearchCampaignClient Client
+
+<PageHeading Title="Discovered Listings" Description="Listings discovered by sourcing runs, with qualification status." />
+
+@if (LoadError is not null)
+{
+    <div class="alert alert-warning">@LoadError</div>
+}
+else if (IsLoading)
+{
+    <LoadingSpinner Text="Loading..." />
+}
+else
+{
+    <div class="mb-3" style="max-width: 24rem;">
+        <label class="form-label">Campaign</label>
+        <select class="form-select" @bind="_selectedCampaignId" @bind:after="RestartLoad">
+            <option value="0">-- select a campaign --</option>
+            @foreach (var campaign in _campaigns)
+            {
+                <option value="@campaign.Id">@campaign.Name</option>
+            }
+        </select>
+        <small class="form-text text-muted">Listings are grouped by the campaign that discovered them.</small>
+    </div>
+
+    @if (_selectedCampaignId == 0)
+    {
+        <p>Select a campaign to view its listings.</p>
+    }
+    else if (_listings is null || _listings.Count == 0)
+    {
+        <p>No listings discovered for this campaign yet.</p>
+    }
+    else
+    {
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Id</th><th>Title</th><th>Asking Price</th><th>Est. Resale Value</th><th>Status</th><th>Discovered</th><th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var listing in _listings)
+                {
+                    <tr>
+                        <td>@listing.Id</td>
+                        <td>@listing.RawTitle</td>
+                        <td>@listing.AskingPrice @listing.CurrencyCode</td>
+                        <td>@listing.TotalEstimatedResaleValue</td>
+                        <td>@listing.Status</td>
+                        <td>@listing.DiscoveredAt</td>
+                        <td><a class="btn btn-sm btn-outline-secondary" href="/search-campaign/listings/@listing.Id">Details</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
+
+@code {
+    [SupplyParameterFromQuery]
+    public int? CampaignId { get; set; }
+
+    private IReadOnlyList<IGetSearchCampaigns_SearchCampaigns> _campaigns = [];
+    private IReadOnlyList<IGetListings_Listings>? _listings;
+    private int _selectedCampaignId;
+    private bool _queryParamApplied;
+
+    protected override async Task LoadAsync(CancellationToken cancellationToken)
+    {
+        var result = await Client.GetSearchCampaigns.ExecuteAsync(cancellationToken);
+        if (result.Errors is { Count: > 0 })
+        {
+            throw new InvalidOperationException(result.Errors[0].Message);
+        }
+
+        _campaigns = result.Data?.SearchCampaigns ?? [];
+
+        if (!_queryParamApplied)
+        {
+            _selectedCampaignId = CampaignId ?? 0;
+            _queryParamApplied = true;
+        }
+
+        _listings = null;
+        if (_selectedCampaignId != 0)
+        {
+            var listingsResult = await Client.GetListings.ExecuteAsync(_selectedCampaignId, cancellationToken);
+            if (listingsResult.Errors is { Count: > 0 })
+            {
+                throw new InvalidOperationException(listingsResult.Errors[0].Message);
+            }
+
+            _listings = listingsResult.Data?.Listings;
+        }
+    }
+}

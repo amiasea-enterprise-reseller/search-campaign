@@ -15,3 +15,11 @@ public interface IListingQualificationAgent
 public sealed record QualificationResult(
     bool IsQualified,
     string Reason);
+
+public sealed record QualifyListingRequest(
+    ListingRecord Listing,
+    SearchCampaignRecord Campaign,
+    IReadOnlyList<ItemizedProductRecord> Items,
+    ListingValuationRecord? Valuation);
+
+public sealed record QualifyListingResult(bool IsQualified, string Reason);

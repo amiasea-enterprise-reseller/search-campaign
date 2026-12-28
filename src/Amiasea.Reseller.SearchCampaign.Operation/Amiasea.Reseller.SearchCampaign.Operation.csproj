@@ -6,4 +6,20 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Amiasea.Reseller.SearchCampaign.Data\Amiasea.Reseller.SearchCampaign.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="GreenDonut.Data.EntityFramework" Version="16.8.2" />
+    <PackageReference Include="GreenDonut.Data.Primitives" Version="16.8.2" />
+    <PackageReference Include="HotChocolate.Types" Version="16.8.2" />
+    <PackageReference Include="HotChocolate.Types.Analyzers" Version="16.8.2" />
+    <PackageReference Include="HotChocolate.Types.CursorPagination" Version="16.8.2" />
+    <PackageReference Include="HotChocolate.Types.CursorPagination.Extensions" Version="16.8.2" />
+    <PackageReference Include="Riok.Mapperly" Version="4.3.1" />
+    <PackageReference Include="WolverineFx" Version="7.4.3" />
+    <PackageReference Include="WolverineFx.AzureServiceBus" Version="7.4.3" />
+  </ItemGroup>
+
 </Project>

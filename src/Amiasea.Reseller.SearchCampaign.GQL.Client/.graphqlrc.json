@@ -1,0 +1,22 @@
+{
+  "schema": "Schemas/search-campaign.graphql",
+  "documents": "Operations/**/*.graphql",
+  "extensions": {
+    "strawberryShake": {
+      "name": "SearchCampaignClient",
+      "namespace": "Amiasea.Reseller.SearchCampaign.GL.Client.GraphQL",
+      "dependencyInjection": true,
+      "razorComponents": true,
+      "records": {
+        "inputs": false,
+        "entities": false
+      },
+      "transportProfiles": [
+        {
+          "default": "Http",
+          "subscription": "WebSocket"
+        }
+      ]
+    }
+  }
+}

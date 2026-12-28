@@ -14,4 +14,4 @@ public sealed record ItemizedProductDto(string? PartNumber, string? Condition);
 
 public sealed record ItemizeListingRequest(ListingRecord Listing, SearchCampaignRecord Campaign);
 
-public sealed record ItemizeListingResponse(IReadOnlyList<ItemizedProductDto> Items);
+public sealed record ItemizeListingResult(IReadOnlyList<ItemizedProductDto> Items);

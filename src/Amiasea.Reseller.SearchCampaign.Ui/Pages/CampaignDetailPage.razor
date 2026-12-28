@@ -1,0 +1,347 @@
+@page "/search-campaign/campaign/{Id:int}"
+@layout SearchCampaignLayout
+@rendermode InteractiveServer
+@inherits SearchCampaignPageBase
+@inject ISearchCampaignClient Client
+
+<PageHeading Title="Campaign Configuration" Description="Edit campaign settings, targets, source assignments, and start sourcing." />
+
+@if (_error is not null)
+{
+    <div class="alert alert-danger">@_error</div>
+}
+
+@if (_message is not null)
+{
+    <div class="alert alert-success">@_message</div>
+}
+
+@if (LoadError is not null)
+{
+    <div class="alert alert-warning">@LoadError</div>
+}
+else if (IsLoading || _detail is null)
+{
+    <LoadingSpinner Text="Loading campaign..." />
+}
+else
+{
+    <h4>Settings (campaign @Id)</h4>
+    <EditForm Model="_editModel" OnValidSubmit="SaveCampaignAsync">
+        <DataAnnotationsValidator />
+        <div class="mb-2">
+            <label class="form-label">Name</label>
+            <InputText class="form-control" @bind-Value="_editModel.Name" />
+            <ValidationMessage For="() => _editModel.Name" />
+        </div>
+        <div class="mb-2">
+            <label class="form-label">Discovery Instructions</label>
+            <InputTextArea class="form-control" @bind-Value="_editModel.DiscoveryInstructions" />
+            <ValidationMessage For="() => _editModel.DiscoveryInstructions" />
+        </div>
+        <div class="mb-2">
+            <label class="form-label">Global Valuation Prompt</label>
+            <InputTextArea class="form-control" @bind-Value="_editModel.GlobalValuationPrompt" />
+            <ValidationMessage For="() => _editModel.GlobalValuationPrompt" />
+        </div>
+        <div class="mb-2" style="max-width: 16rem;">
+            <label class="form-label">Minimum Target Margin</label>
+            <InputNumber class="form-control" @bind-Value="_editModel.MinimumTargetMargin" />
+            <small class="form-text text-muted">Optional. Minimum margin (0-1) targets must meet.</small>
+            <ValidationMessage For="() => _editModel.MinimumTargetMargin" />
+        </div>
+        <div class="form-check mb-2">
+            <InputCheckbox class="form-check-input" id="isActive" @bind-Value="_editModel.IsActive" />
+            <label class="form-check-label" for="isActive">Active</label>
+        </div>
+        <button class="btn btn-primary me-1" type="submit">Save</button>
+        <button class="btn btn-success" type="button" @onclick="StartSourcingAsync">Start Sourcing Run</button>
+    </EditForm>
+
+    <h4 class="mt-4">Targets</h4>
+    @if (_detail.Targets.Count == 0)
+    {
+        <p>No targets configured.</p>
+    }
+    else
+    {
+        <table class="table">
+            <thead>
+                <tr><th>Id</th><th>Fuzzy Query</th><th>Part/Component</th><th>Estimated Resale Value</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var target in _detail.Targets)
+                {
+                    <tr>
+                        <td>@target.Id</td>
+                        <td>@target.FuzzyQuery</td>
+                        <td>@target.IsPartOrComponent</td>
+                        <td>@target.EstimatedResaleValue</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    <EditForm Model="_newTarget" OnValidSubmit="AddTargetAsync">
+        <DataAnnotationsValidator />
+        <div class="mb-2">
+            <label class="form-label">Fuzzy Query</label>
+            <InputText class="form-control" @bind-Value="_newTarget.FuzzyQuery" placeholder="e.g. Panasonic KX-TDA phone system" />
+            <small class="form-text text-muted">Search text used to find matching listings.</small>
+            <ValidationMessage For="() => _newTarget.FuzzyQuery" />
+        </div>
+        <div class="form-check mb-2">
+            <InputCheckbox class="form-check-input" id="isPart" @bind-Value="_newTarget.IsPartOrComponent" />
+            <label class="form-check-label" for="isPart">Is part or component</label>
+        </div>
+        <div class="mb-2" style="max-width: 16rem;">
+            <label class="form-label">Estimated Resale Value</label>
+            <InputNumber class="form-control" @bind-Value="_newTarget.EstimatedResaleValue" placeholder="450.00" />
+            <small class="form-text text-muted">Optional. Expected resale value per unit.</small>
+        </div>
+        <button class="btn btn-outline-primary" type="submit">Add Target</button>
+    </EditForm>
+
+    <h4 class="mt-4">Source Assignments</h4>
+    @if (_detail.SourceAssignments.Count == 0)
+    {
+        <p>No source assignments.</p>
+    }
+    else
+    {
+        <table class="table">
+            <thead>
+                <tr><th>Source Config Id</th><th>Provider</th><th>Instructions</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var assignment in _detail.SourceAssignments)
+                {
+                    <tr>
+                        <td>@assignment.Id</td>
+                        <td>@assignment.SourceProviderCode</td>
+                        <td>@assignment.SearchInstructions</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    <EditForm Model="_assignModel" OnValidSubmit="AssignSourceAsync">
+        <DataAnnotationsValidator />
+        <div class="mb-2">
+            <label class="form-label">Source Provider</label>
+            <InputSelect class="form-select" @bind-Value="_assignModel.SourceProviderId" @bind-Value:after="OnProviderChanged">
+                <option value="0">-- select a provider --</option>
+                @foreach (var provider in _providers)
+                {
+                    <option value="@provider.Id">@provider.Code - @provider.Name</option>
+                }
+            </InputSelect>
+            <small class="form-text text-muted">The provider whose listings will be searched.</small>
+            <ValidationMessage For="() => _assignModel.SourceProviderId" />
+        </div>
+        <div class="mb-2">
+            <label class="form-label">Source Config</label>
+            <InputSelect class="form-select" @bind-Value="_assignModel.SourceConfigId">
+                <option value="0">-- create a new config --</option>
+                @foreach (var config in _configs.Where(c => c.SourceProviderId == _assignModel.SourceProviderId))
+                {
+                    <option value="@config.Id">@config.Name (id @config.Id)</option>
+                }
+            </InputSelect>
+            <small class="form-text text-muted">Pick an existing config or create a new one for this provider.</small>
+        </div>
+        <div class="mb-2">
+            <label class="form-label">Assignment Instructions</label>
+            <InputTextArea class="form-control" @bind-Value="_assignModel.Instructions" placeholder="e.g. Search Craigslist for complete phone systems." />
+            <small class="form-text text-muted">Optional. Instructions for this specific source.</small>
+        </div>
+        <button class="btn btn-outline-primary" type="submit">Assign Source</button>
+    </EditForm>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private IGetSearchCampaignById_SearchCampaignById? _detail;
+    private IReadOnlyList<IGetSourceProviders_SourceProviders> _providers = [];
+    private IReadOnlyList<IGetSourceConfigs_SourceConfigs> _configs = [];
+    private string? _error;
+    private string? _message;
+
+    private CampaignInputModel _editModel = new();
+    private TargetInputModel _newTarget = new();
+    private AssignSourceInputModel _assignModel = new();
+
+    protected override async Task LoadAsync(CancellationToken cancellationToken)
+    {
+        var campaignResult = await Client.GetSearchCampaignById.ExecuteAsync(Id, cancellationToken);
+        if (campaignResult.Errors is { Count: > 0 })
+        {
+            throw new InvalidOperationException(campaignResult.Errors[0].Message);
+        }
+
+        _detail = campaignResult.Data?.SearchCampaignById
+            ?? throw new InvalidOperationException($"Campaign {Id} was not found.");
+
+        _editModel = new CampaignInputModel
+        {
+            Name = _detail.Campaign.Name,
+            DiscoveryInstructions = _detail.Campaign.DiscoveryInstructions,
+            GlobalValuationPrompt = _detail.Campaign.GlobalValuationPrompt,
+            MinimumTargetMargin = _detail.Campaign.MinimumTargetMargin,
+            IsActive = _detail.IsActive
+        };
+
+        var providersResult = await Client.GetSourceProviders.ExecuteAsync(cancellationToken);
+        if (providersResult.Errors is { Count: > 0 })
+        {
+            throw new InvalidOperationException(providersResult.Errors[0].Message);
+        }
+
+        _providers = providersResult.Data?.SourceProviders ?? [];
+
+        var configsResult = await Client.GetSourceConfigs.ExecuteAsync(cancellationToken);
+        if (configsResult.Errors is { Count: > 0 })
+        {
+            throw new InvalidOperationException(configsResult.Errors[0].Message);
+        }
+
+        _configs = configsResult.Data?.SourceConfigs ?? [];
+    }
+
+    private void OnProviderChanged() => _assignModel.SourceConfigId = 0;
+
+    private async Task SaveCampaignAsync()
+    {
+        _error = null;
+        _message = null;
+
+        try
+        {
+            var result = await Client.UpdateSearchCampaign.ExecuteAsync(
+                Id,
+                _editModel.Name,
+                _editModel.DiscoveryInstructions,
+                _editModel.GlobalValuationPrompt,
+                _editModel.MinimumTargetMargin,
+                _editModel.IsActive);
+
+            if (result.Errors is { Count: > 0 })
+            {
+                _error = result.Errors[0].Message;
+                return;
+            }
+
+            _message = "Campaign saved.";
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            _error = $"Could not save the campaign: {ex.Message}";
+        }
+    }
+
+    private async Task AddTargetAsync()
+    {
+        _error = null;
+        _message = null;
+
+        try
+        {
+            var result = await Client.AddSearchTarget.ExecuteAsync(
+                Id,
+                _newTarget.FuzzyQuery,
+                _newTarget.IsPartOrComponent,
+                _newTarget.EstimatedResaleValue);
+
+            if (result.Errors is { Count: > 0 })
+            {
+                _error = result.Errors[0].Message;
+                return;
+            }
+
+            _newTarget = new TargetInputModel();
+            _message = "Target added.";
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            _error = $"Could not add the target: {ex.Message}";
+        }
+    }
+
+    private async Task AssignSourceAsync()
+    {
+        _error = null;
+        _message = null;
+
+        try
+        {
+            var provider = _providers.First(p => p.Id == _assignModel.SourceProviderId);
+
+            var sourceConfigId = _assignModel.SourceConfigId;
+            if (sourceConfigId == 0)
+            {
+                var configResult = await Client.CreateSourceConfig.ExecuteAsync(
+                    provider.Id,
+                    $"{provider.Code}-default",
+                    endpoint: null,
+                    configurationJson: null,
+                    isEnabled: true);
+
+                if (configResult.Errors is { Count: > 0 })
+                {
+                    _error = configResult.Errors[0].Message;
+                    return;
+                }
+
+                sourceConfigId = configResult.Data?.CreateSourceConfig.Id
+                    ?? throw new InvalidOperationException("CreateSourceConfig returned no id.");
+            }
+
+            var assignResult = await Client.AssignSourceToCampaign.ExecuteAsync(
+                Id,
+                sourceConfigId,
+                _assignModel.Instructions,
+                isEnabled: true);
+
+            if (assignResult.Errors is { Count: > 0 })
+            {
+                _error = assignResult.Errors[0].Message;
+                return;
+            }
+
+            _assignModel = new AssignSourceInputModel();
+            _message = $"Source '{provider.Code}' assigned.";
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            _error = $"Could not assign the source: {ex.Message}";
+        }
+    }
+
+    private async Task StartSourcingAsync()
+    {
+        _error = null;
+        _message = null;
+
+        try
+        {
+            var result = await Client.StartSourcingRun.ExecuteAsync(Id);
+
+            if (result.Errors is { Count: > 0 })
+            {
+                _error = result.Errors[0].Message;
+                return;
+            }
+
+            _message = "Sourcing run started.";
+        }
+        catch (Exception ex)
+        {
+            _error = $"Could not start the sourcing run: {ex.Message}";
+        }
+    }
+}

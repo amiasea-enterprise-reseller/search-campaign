@@ -4,7 +4,7 @@ using Amiasea.Reseller.SearchCampaign.Data.Entity;
 
 namespace Amiasea.Reseller.SearchCampaign.Data.Configuration;
 
-public class CampaignQuotaUsageConfiguration : IEntityTypeConfiguration<CampaignQuotaUsage>
+public class CampaignQuotaUsageConfiguration
 {
     public void Configure(EntityTypeBuilder<CampaignQuotaUsage> builder)
     {

@@ -1,0 +1,137 @@
+@page "/search-campaign/instructions"
+@layout SearchCampaignLayout
+@rendermode InteractiveServer
+@inherits SearchCampaignPageBase
+@inject ISearchCampaignClient Client
+
+<PageHeading Title="Analysis Instructions" Description="LLM instructions used to itemize and value listings." />
+
+@if (_error is not null)
+{
+    <div class="alert alert-danger">@_error</div>
+}
+
+@if (_message is not null)
+{
+    <div class="alert alert-success">@_message</div>
+}
+
+@if (LoadError is not null)
+{
+    <div class="alert alert-warning">@LoadError</div>
+}
+else if (IsLoading)
+{
+    <LoadingSpinner Text="Loading instructions..." />
+}
+else
+{
+    <h4>Instructions</h4>
+    @if (_instructions.Count == 0)
+    {
+        <p>No analysis instructions yet.</p>
+    }
+    else
+    {
+        <table class="table">
+            <thead>
+                <tr><th>Id</th><th>Name</th><th>Kind</th><th>Model</th><th>Version</th><th>Prompt Template</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var instruction in _instructions)
+                {
+                    <tr>
+                        <td>@instruction.Id</td>
+                        <td>@instruction.Name</td>
+                        <td>@instruction.Kind</td>
+                        <td>@instruction.ModelName</td>
+                        <td>@instruction.Version</td>
+                        <td><code>@instruction.PromptTemplate</code></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <h4 class="mt-4">Create instruction</h4>
+    <EditForm Model="_newInstruction" OnValidSubmit="CreateInstructionAsync">
+        <DataAnnotationsValidator />
+        <div class="mb-2">
+            <label class="form-label">Name</label>
+            <InputText class="form-control" @bind-Value="_newInstruction.Name" placeholder="e.g. Itemization instructions" />
+            <ValidationMessage For="() => _newInstruction.Name" />
+        </div>
+        <div class="mb-2" style="max-width: 16rem;">
+            <label class="form-label">Kind</label>
+            <InputSelect class="form-select" @bind-Value="_newInstruction.Kind">
+                @foreach (var kind in Enum.GetValues<AnalysisInstructionKind>())
+                {
+                    <option value="@kind">@kind</option>
+                }
+            </InputSelect>
+            <small class="form-text text-muted">Itemization breaks listings into products; valuation estimates resale value.</small>
+            <ValidationMessage For="() => _newInstruction.Kind" />
+        </div>
+        <div class="mb-2">
+            <label class="form-label">Model Name</label>
+            <InputText class="form-control" @bind-Value="_newInstruction.ModelName" placeholder="e.g. fake" />
+            <small class="form-text text-muted">Model identifier the analysis worker sends to the LLM.</small>
+            <ValidationMessage For="() => _newInstruction.ModelName" />
+        </div>
+        <div class="mb-2">
+            <label class="form-label">Prompt Template</label>
+            <InputTextArea class="form-control" @bind-Value="_newInstruction.PromptTemplate" placeholder="Describe the analysis to perform..." />
+            <small class="form-text text-muted">Template sent to the LLM; supports campaign and listing variables.</small>
+            <ValidationMessage For="() => _newInstruction.PromptTemplate" />
+        </div>
+        <button class="btn btn-outline-primary" type="submit">Create Instruction</button>
+    </EditForm>
+}
+
+@code {
+    private IReadOnlyList<IGetAnalysisInstructions_AnalysisInstructions> _instructions = [];
+    private string? _error;
+    private string? _message;
+
+    private AnalysisInstructionInputModel _newInstruction = new();
+
+    protected override async Task LoadAsync(CancellationToken cancellationToken)
+    {
+        var result = await Client.GetAnalysisInstructions.ExecuteAsync(kind: null, cancellationToken);
+        if (result.Errors is { Count: > 0 })
+        {
+            throw new InvalidOperationException(result.Errors[0].Message);
+        }
+
+        _instructions = result.Data?.AnalysisInstructions ?? [];
+    }
+
+    private async Task CreateInstructionAsync()
+    {
+        _error = null;
+        _message = null;
+
+        try
+        {
+            var result = await Client.CreateAnalysisInstruction.ExecuteAsync(
+                _newInstruction.Name,
+                _newInstruction.PromptTemplate,
+                _newInstruction.ModelName,
+                _newInstruction.Kind);
+
+            if (result.Errors is { Count: > 0 })
+            {
+                _error = result.Errors[0].Message;
+                return;
+            }
+
+            _newInstruction = new AnalysisInstructionInputModel();
+            _message = "Instruction created.";
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            _error = $"Could not create the instruction: {ex.Message}";
+        }
+    }
+}

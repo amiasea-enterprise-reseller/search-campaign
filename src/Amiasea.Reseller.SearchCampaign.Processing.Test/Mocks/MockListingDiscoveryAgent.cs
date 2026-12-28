@@ -14,7 +14,6 @@ public sealed class MockListingDiscoveryAgent : IListingDiscoveryAgent
     {
         cancellationToken.ThrowIfCancellationRequested();
         var results = PanasonicCampaignSeed.MockAiSearchResults(target);
-        return Task.FromResult<IReadOnlyList<DiscoveredListingRecord>>(
-            results.Concat(results).ToArray());
+        return Task.FromResult<IReadOnlyList<DiscoveredListingRecord>>(results);
     }
 }

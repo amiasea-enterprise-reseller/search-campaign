@@ -5,13 +5,13 @@ using Azure.Messaging.ServiceBus;
 using Wolverine;
 using Wolverine.AzureServiceBus;
 using Amiasea.Reseller.SearchCampaign.Contract.AI;
-using Amiasea.Reseller.SearchCampaign.Contract.Message;
+using Amiasea.Reseller.SearchCampaign.Contract.Message.Processing;
 using Amiasea.Reseller.SearchCampaign.Data;
 using Amiasea.Reseller.SearchCampaign.Processing;
-using Amiasea.Reseller.SearchCampaign.Processing.MessageHandlers;
-using Amiasea.Reseller.SearchCampaign.Processing.Mappings;
+using Amiasea.Reseller.SearchCampaign.Processing.MessageHandler;
 using Amiasea.Reseller.SearchCampaign.Processing.Services;
 using Amiasea.Reseller.SearchCampaign.Worker;
+using Amiasea.Reseller.Common.Provider.AI;
 
 namespace Amiasea.Reseller.SearchCampaign.Worker;
 
@@ -19,55 +19,52 @@ public sealed class WolverineExtension : IWolverineExtension
 {
     public void Configure(WolverineOptions options)
     {
-        // Discover handlers from the Processing assembly
         options.Discovery.IncludeAssembly(typeof(SearchCampaignProcessingExtension).Assembly);
+        options.AddSearchCampaignData();
 
-        // Service location for scoped services
         options.CodeGeneration.AlwaysUseServiceLocationFor<SearchCampaignDbContext>();
-        options.CodeGeneration.AlwaysUseServiceLocationFor<IListingDiscoveryAgent>();
 
-        // Service Bus configuration
         options.UseAzureServiceBusUsingNamedConnection("messaging")
             .SystemQueuesAreEnabled(false);
 
-        // Message routing
-        options.PublishMessage<StartSearchCampaignMessage>()
+        options.PublishMessage<CampaignSourcingRequestMessage>()
             .ToAzureServiceBusQueue("sourcing");
-        options.PublishMessage<QualifyListingMessage>()
+        options.PublishMessage<ListingQualificationRequestMessage>()
             .ToAzureServiceBusQueue("listing-qualification");
-        options.PublishMessage<ItemizeListingMessage>()
+        options.PublishMessage<ListingItemizationRequestMessage>()
             .ToAzureServiceBusQueue("listing-itemization");
-        options.PublishMessage<ValuateListingMessage>()
+        options.PublishMessage<ListingValuationRequestMessage>()
             .ToAzureServiceBusQueue("listing-valuation");
-        options.PublishMessage<CandidateListingMessage>()
+        options.PublishMessage<CandidateAnalysisRequestMessage>()
             .ToAzureServiceBusQueue("candidate-listings");
 
-        // Service registration
         options.Services.AddHostedService<SourcingWorker>();
         options.Services.AddHostedService<CandidateListingsWorker>();
         options.Services.AddHostedService<QualifyListingWorker>();
         options.Services.AddHostedService<ItemizeListingWorker>();
         options.Services.AddHostedService<ValuateListingWorker>();
 
-        options.Services.AddSingleton<IListingDiscoveryAgent, MockListingDiscoveryAgent>();
-        options.Services.AddSingleton<IListingQualificationAgent, MockListingQualificationAgent>();
-        options.Services.AddScoped<CampaignQuotaService>();
-        options.Services.AddScoped<SearchCampaignService>();
-        options.Services.AddScoped<ListingQualificationService>();
-        options.Services.AddScoped<ContractEntityMapper>();
+        options.Services.AddOptions();
+        options.Services.AddHttpClient();
 
-        // DbContext registration
-        options.Services.AddDbContext<SearchCampaignDbContext>((sp, opts) =>
-        {
-            var config = sp.GetRequiredService<IConfiguration>();
-            opts.UseSqlServer(config.GetConnectionString("reseller"));
-        });
+        // Register LLM clients, agents, and processing services via IConfiguration read from config files
+        var config = new ConfigurationBuilder()
+            .SetBasePath(Directory.GetCurrentDirectory())
+            .AddJsonFile("appsettings.json", optional: true, reloadOnChange: false)
+            .AddEnvironmentVariables()
+            .Build();
+
+        // The worker hub image runs its own Program.cs; telemetry is registered
+        // here so it lives in the actual host process.
+        options.Services.AddResellerTelemetry(config, "search-campaign-worker");
+
+        options.Services.AddSearchCampaignProcessing(config);
 
         // Service Bus client registration (host worker doesn't call AddAzureServiceBusClient)
         options.Services.AddSingleton(sp =>
         {
-            var config = sp.GetRequiredService<IConfiguration>();
-            var connectionString = config.GetConnectionString("messaging");
+            var configuration = sp.GetRequiredService<IConfiguration>();
+            var connectionString = configuration.GetConnectionString("messaging");
             return new ServiceBusClient(connectionString);
         });
     }

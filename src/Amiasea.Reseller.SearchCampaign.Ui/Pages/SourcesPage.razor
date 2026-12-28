@@ -1,0 +1,238 @@
+@page "/search-campaign/sources"
+@layout SearchCampaignLayout
+@rendermode InteractiveServer
+@inherits SearchCampaignPageBase
+@inject ISearchCampaignClient Client
+
+<PageHeading Title="Source Providers" Description="Manage source providers and their configurations." />
+
+@if (_error is not null)
+{
+    <div class="alert alert-danger">@_error</div>
+}
+
+@if (_message is not null)
+{
+    <div class="alert alert-success">@_message</div>
+}
+
+@if (LoadError is not null)
+{
+    <div class="alert alert-warning">@LoadError</div>
+}
+else if (IsLoading)
+{
+    <LoadingSpinner Text="Loading sources..." />
+}
+else
+{
+    <h4>Providers</h4>
+    @if (_providers.Count == 0)
+    {
+        <p>No source providers yet.</p>
+    }
+    else
+    {
+        <table class="table">
+            <thead>
+                <tr><th>Id</th><th>Code</th><th>Name</th><th>Type</th><th>Website</th><th>Enabled</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var provider in _providers)
+                {
+                    <tr>
+                        <td>@provider.Id</td>
+                        <td>@provider.Code</td>
+                        <td>@provider.Name</td>
+                        <td>@provider.Type</td>
+                        <td>@provider.WebsiteUrl</td>
+                        <td>@provider.IsEnabled</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <h4 class="mt-4">Create provider</h4>
+    <EditForm Model="_newProvider" OnValidSubmit="CreateProviderAsync">
+        <DataAnnotationsValidator />
+        <div class="mb-2" style="max-width: 16rem;">
+            <label class="form-label">Code</label>
+            <InputText class="form-control" @bind-Value="_newProvider.Code" placeholder="e.g. craigslist" />
+            <small class="form-text text-muted">Short unique identifier used in messages.</small>
+            <ValidationMessage For="() => _newProvider.Code" />
+        </div>
+        <div class="mb-2">
+            <label class="form-label">Name</label>
+            <InputText class="form-control" @bind-Value="_newProvider.Name" placeholder="e.g. Craigslist" />
+            <ValidationMessage For="() => _newProvider.Name" />
+        </div>
+        <div class="mb-2" style="max-width: 16rem;">
+            <label class="form-label">Type</label>
+            <InputSelect class="form-select" @bind-Value="_newProvider.Type">
+                @foreach (var type in Enum.GetValues<SourceProviderTypeRecord>())
+                {
+                    <option value="@type">@type</option>
+                }
+            </InputSelect>
+        </div>
+        <div class="mb-2">
+            <label class="form-label">Website URL</label>
+            <InputText class="form-control" @bind-Value="_newProvider.WebsiteUrl" placeholder="https://..." />
+            <small class="form-text text-muted">Optional. Public website of the source.</small>
+            <ValidationMessage For="() => _newProvider.WebsiteUrl" />
+        </div>
+        <button class="btn btn-outline-primary" type="submit">Create Provider</button>
+    </EditForm>
+
+    <h4 class="mt-4">Create source config</h4>
+    <EditForm Model="_newConfig" OnValidSubmit="CreateConfigAsync">
+        <DataAnnotationsValidator />
+        <div class="mb-2">
+            <label class="form-label">Provider</label>
+            <InputSelect class="form-select" @bind-Value="_newConfig.SourceProviderId">
+                <option value="0">-- select a provider --</option>
+                @foreach (var provider in _providers)
+                {
+                    <option value="@provider.Id">@provider.Code - @provider.Name</option>
+                }
+            </InputSelect>
+            <ValidationMessage For="() => _newConfig.SourceProviderId" />
+        </div>
+        <div class="mb-2">
+            <label class="form-label">Name</label>
+            <InputText class="form-control" @bind-Value="_newConfig.Name" placeholder="e.g. Craigslist US" />
+            <ValidationMessage For="() => _newConfig.Name" />
+        </div>
+        <div class="mb-2">
+            <label class="form-label">Endpoint</label>
+            <InputText class="form-control" @bind-Value="_newConfig.Endpoint" placeholder="Optional endpoint override" />
+            <small class="form-text text-muted">Optional. Overrides the provider's default endpoint.</small>
+        </div>
+        <div class="mb-2">
+            <label class="form-label">Configuration JSON</label>
+            <InputTextArea class="form-control" @bind-Value="_newConfig.ConfigurationJson" placeholder='{"key": "value"}' />
+            <small class="form-text text-muted">Optional. Provider-specific settings as JSON.</small>
+        </div>
+        <div class="form-check mb-2">
+            <InputCheckbox class="form-check-input" id="configEnabled" @bind-Value="_newConfig.IsEnabled" />
+            <label class="form-check-label" for="configEnabled">Enabled</label>
+        </div>
+        <button class="btn btn-outline-primary" type="submit">Create Config</button>
+    </EditForm>
+
+    <h4 class="mt-4">Source configs</h4>
+    @if (_configs.Count == 0)
+    {
+        <p>No source configs yet.</p>
+    }
+    else
+    {
+        <table class="table">
+            <thead>
+                <tr><th>Id</th><th>Provider</th><th>Name</th><th>Endpoint</th><th>Enabled</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var config in _configs)
+                {
+                    var provider = _providers.FirstOrDefault(p => p.Id == config.SourceProviderId);
+                    <tr>
+                        <td>@config.Id</td>
+                        <td>@(provider?.Code ?? config.SourceProviderId.ToString())</td>
+                        <td>@config.Name</td>
+                        <td>@config.Endpoint</td>
+                        <td>@config.IsEnabled</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
+
+@code {
+    private IReadOnlyList<IGetSourceProviders_SourceProviders> _providers = [];
+    private IReadOnlyList<IGetSourceConfigs_SourceConfigs> _configs = [];
+    private string? _error;
+    private string? _message;
+
+    private SourceProviderInputModel _newProvider = new();
+    private SourceConfigInputModel _newConfig = new();
+
+    protected override async Task LoadAsync(CancellationToken cancellationToken)
+    {
+        var providersResult = await Client.GetSourceProviders.ExecuteAsync(cancellationToken);
+        if (providersResult.Errors is { Count: > 0 })
+        {
+            throw new InvalidOperationException(providersResult.Errors[0].Message);
+        }
+
+        _providers = providersResult.Data?.SourceProviders ?? [];
+
+        var configsResult = await Client.GetSourceConfigs.ExecuteAsync(cancellationToken);
+        if (configsResult.Errors is { Count: > 0 })
+        {
+            throw new InvalidOperationException(configsResult.Errors[0].Message);
+        }
+
+        _configs = configsResult.Data?.SourceConfigs ?? [];
+    }
+
+    private async Task CreateProviderAsync()
+    {
+        _error = null;
+        _message = null;
+
+        try
+        {
+            var result = await Client.CreateSourceProvider.ExecuteAsync(
+                _newProvider.Code,
+                _newProvider.Name,
+                _newProvider.Type,
+                string.IsNullOrWhiteSpace(_newProvider.WebsiteUrl) ? null : _newProvider.WebsiteUrl);
+
+            if (result.Errors is { Count: > 0 })
+            {
+                _error = result.Errors[0].Message;
+                return;
+            }
+
+            _newProvider = new SourceProviderInputModel();
+            _message = "Provider created.";
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            _error = $"Could not create the provider: {ex.Message}";
+        }
+    }
+
+    private async Task CreateConfigAsync()
+    {
+        _error = null;
+        _message = null;
+
+        try
+        {
+            var result = await Client.CreateSourceConfig.ExecuteAsync(
+                _newConfig.SourceProviderId,
+                _newConfig.Name,
+                string.IsNullOrWhiteSpace(_newConfig.Endpoint) ? null : _newConfig.Endpoint,
+                string.IsNullOrWhiteSpace(_newConfig.ConfigurationJson) ? null : _newConfig.ConfigurationJson,
+                _newConfig.IsEnabled);
+
+            if (result.Errors is { Count: > 0 })
+            {
+                _error = result.Errors[0].Message;
+                return;
+            }
+
+            _newConfig = new SourceConfigInputModel();
+            _message = "Source config created.";
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            _error = $"Could not create the source config: {ex.Message}";
+        }
+    }
+}

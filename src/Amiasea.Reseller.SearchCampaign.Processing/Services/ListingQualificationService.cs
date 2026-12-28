@@ -1,74 +1,45 @@
-using Microsoft.EntityFrameworkCore;
 using Amiasea.Reseller.SearchCampaign.Contract.AI;
-using Amiasea.Reseller.SearchCampaign.Contract.Message;
+using Amiasea.Reseller.SearchCampaign.Contract.Message.Data;
 using Amiasea.Reseller.SearchCampaign.Contract.Record;
-using Amiasea.Reseller.SearchCampaign.Data;
-using Amiasea.Reseller.SearchCampaign.Data.Entity;
-using Amiasea.Reseller.SearchCampaign.Data.Entity.Event;
-using Amiasea.Reseller.SearchCampaign.Processing.Mappings;
-using Amiasea.Reseller.SearchCampaign.Processing.Services;
 using Wolverine;
 
 namespace Amiasea.Reseller.SearchCampaign.Processing.Services;
 
 public sealed class ListingQualificationService(
-    SearchCampaignDbContext db,
     IListingQualificationAgent qualificationAgent,
-    ContractEntityMapper mapper)
+    IMessageBus? messageBus = null)
 {
-    public async Task QualifyAsync(
+    public async Task<QualificationResult> QualifyAsync(
         int listingId,
         string? correlationId,
         CancellationToken cancellationToken)
     {
-        var listing = await db.Listings
-            .Include(l => l.SearchCampaign)
-            .SingleOrDefaultAsync(l => l.Id == listingId, cancellationToken)
-            ?? throw new KeyNotFoundException($"Listing {listingId} was not found.");
-
-        if (listing.SearchCampaign is null || !listing.SearchCampaign.IsActive)
+        if (messageBus is null)
         {
-            throw new InvalidOperationException($"Listing {listingId} belongs to an inactive or missing campaign.");
+            throw new InvalidOperationException("IMessageBus is required.");
         }
 
-        var itemizationEvent = await db.ListingItemizationEvents
-            .Include(e => e.ItemizedProducts)
-            .Where(e => e.ListingId == listing.Id)
-            .OrderByDescending(e => e.OccurredAt)
-            .SingleOrDefaultAsync(cancellationToken);
-
-        var valuationEvent = await db.ListingValuationEvents
-            .Include(e => e.ListingValuation)
-            .Where(e => e.ListingId == listing.Id)
-            .OrderByDescending(e => e.OccurredAt)
-            .SingleOrDefaultAsync(cancellationToken);
-
-        var campaignRecord = mapper.ToRecord(listing.SearchCampaign);
-        var listingRecord = mapper.ToRecord(listing);
-
-        var itemizedProducts = itemizationEvent is null
-            ? []
-            : itemizationEvent.ItemizedProducts
-                .Select(p => new ItemizedProductRecord(p.Id, p.ListingId, p.ListingItemizationEventId))
-                .ToList();
-
-        var valuation = valuationEvent is null || valuationEvent.ListingValuation is null
-            ? null
-            : new ListingValuationRecord(
-                valuationEvent.ListingValuation.Id,
-                (decimal)valuationEvent.ListingValuation.Value,
-                valuationEvent.ListingValuation.Justification);
+        var context = await messageBus.InvokeAsync<ListingProcessingResult>(
+            new ListingProcessingContext(listingId), cancellationToken);
+        if (context.Listing is null || context.Campaign is null)
+        {
+            throw new KeyNotFoundException($"Listing {listingId} was not found.");
+        }
 
         var result = await qualificationAgent.QualifyAsync(
-            listingRecord,
-            campaignRecord,
-            itemizedProducts,
-            valuation,
+            context.Listing,
+            context.Campaign,
+            context.Items,
+            context.Valuation,
             cancellationToken);
 
-        var newStatus = result.IsQualified ? ListingStatus.Qualified : ListingStatus.Rejected;
-        ListingStatusTransitions.SetStatus(db, listing, newStatus, result.Reason);
+        await messageBus.PublishAsync(
+            new ListingStatusModificationInfoMessage(
+                listingId,
+                result.IsQualified ? ListingStatusRecord.Qualified : ListingStatusRecord.Rejected,
+                context.AnalysisRunId,
+                correlationId));
 
-        await db.SaveChangesAsync(cancellationToken);
+        return result;
     }
 }

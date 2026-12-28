@@ -14,14 +14,17 @@
   <Folder Name="/search-campaign/processing/">
     <Project Path="src/Amiasea.Reseller.SearchCampaign.Processing/Amiasea.Reseller.SearchCampaign.Processing.csproj" />
   </Folder>
-  <Folder Name="/search-campaign/gl-client/">
-    <Project Path="src/Amiasea.Reseller.SearchCampaign.GL.Client/Amiasea.Reseller.SearchCampaign.GL.Client.csproj" />
+  <Folder Name="/search-campaign/client/">
+    <Project Path="src/Amiasea.Reseller.SearchCampaign.GQL.Client/Amiasea.Reseller.SearchCampaign.GQL.Client.csproj" />
   </Folder>
   <Folder Name="/search-campaign/operation/">
     <Project Path="src/Amiasea.Reseller.SearchCampaign.Operation/Amiasea.Reseller.SearchCampaign.Operation.csproj" />
   </Folder>
   <Folder Name="/search-campaign/test/">
-    <Project Path="src/Amiasea.Reseller.SearchCampaign.Test/Amiasea.Reseller.SearchCampaign.Test.csproj" />
+    <Project Path="src/Amiasea.Reseller.SearchCampaign.Api.Test/Amiasea.Reseller.SearchCampaign.Api.Test.csproj" />
+    <Project Path="src/Amiasea.Reseller.SearchCampaign.Processing.Test/Amiasea.Reseller.SearchCampaign.Processing.Test.csproj" />
+    <Project Path="src/Amiasea.Reseller.SearchCampaign.Ui.Test/Amiasea.Reseller.SearchCampaign.Ui.Test.csproj" />
+    <Project Path="src/Amiasea.Reseller.SearchCampaign.Worker.Test/Amiasea.Reseller.SearchCampaign.Worker.Test.csproj" />
   </Folder>
   <Folder Name="/search-campaign/ui/">
     <Project Path="src/Amiasea.Reseller.SearchCampaign.Ui/Amiasea.Reseller.SearchCampaign.Ui.csproj" />

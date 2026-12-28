@@ -4,7 +4,7 @@ using Amiasea.Reseller.SearchCampaign.Data.Entity;
 
 namespace Amiasea.Reseller.SearchCampaign.Data.Configuration;
 
-public class ListingStatusWorkflowConfiguration : IEntityTypeConfiguration<ListingStatusWorkflow>
+public class ListingStatusWorkflowConfiguration
 {
     public void Configure(EntityTypeBuilder<ListingStatusWorkflow> builder)
     {

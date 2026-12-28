@@ -1,0 +1,125 @@
+@page "/search-campaign"
+@layout SearchCampaignLayout
+@rendermode InteractiveServer
+@inherits SearchCampaignPageBase
+@inject ISearchCampaignClient Client
+
+<PageHeading Title="Search Campaigns" Description="Configure campaigns and kick off sourcing runs." />
+
+@if (_error is not null)
+{
+    <div class="alert alert-danger">@_error</div>
+}
+
+@if (LoadError is not null)
+{
+    <div class="alert alert-warning">@LoadError</div>
+}
+else if (IsLoading)
+{
+    <LoadingSpinner Text="Loading campaigns..." />
+}
+else
+{
+    <h4>Existing campaigns</h4>
+    @if (_campaigns.Count == 0)
+    {
+        <p>No campaigns yet.</p>
+    }
+    else
+    {
+        <table class="table">
+            <thead>
+                <tr><th>Id</th><th>Name</th><th>Min Target Margin</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var campaign in _campaigns)
+                {
+                    <tr>
+                        <td>@campaign.Id</td>
+                        <td>@campaign.Name</td>
+                        <td>@campaign.MinimumTargetMargin</td>
+                        <td>
+                            <a class="btn btn-sm btn-outline-secondary me-1" href="/search-campaign/campaign/@campaign.Id">Configure</a>
+                            <a class="btn btn-sm btn-outline-secondary" href="/search-campaign/listings?campaignId=@campaign.Id">Listings</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <h4 class="mt-4">Create campaign</h4>
+    <EditForm Model="_newCampaign" OnValidSubmit="CreateCampaignAsync">
+        <DataAnnotationsValidator />
+        <div class="mb-2">
+            <label class="form-label" for="new-campaign-name">Name</label>
+            <InputText id="new-campaign-name" class="form-control" @bind-Value="_newCampaign.Name" placeholder="e.g. Panasonic phone systems" />
+            <small class="form-text text-muted">Display name shown in campaign lists.</small>
+            <ValidationMessage For="() => _newCampaign.Name" />
+        </div>
+        <div class="mb-2">
+            <label class="form-label" for="new-campaign-discovery">Discovery Instructions</label>
+            <InputTextArea id="new-campaign-discovery" class="form-control" @bind-Value="_newCampaign.DiscoveryInstructions" placeholder="How should listings be discovered?" />
+            <small class="form-text text-muted">Guidance given to the discovery agent for each source.</small>
+            <ValidationMessage For="() => _newCampaign.DiscoveryInstructions" />
+        </div>
+        <div class="mb-2">
+            <label class="form-label" for="new-campaign-valuation">Global Valuation Prompt</label>
+            <InputTextArea id="new-campaign-valuation" class="form-control" @bind-Value="_newCampaign.GlobalValuationPrompt" placeholder="How should listings be valued?" />
+            <small class="form-text text-muted">Default valuation guidance applied across targets.</small>
+            <ValidationMessage For="() => _newCampaign.GlobalValuationPrompt" />
+        </div>
+        <div class="mb-2" style="max-width: 16rem;">
+            <label class="form-label" for="new-campaign-margin">Minimum Target Margin</label>
+            <InputNumber id="new-campaign-margin" class="form-control" @bind-Value="_newCampaign.MinimumTargetMargin" placeholder="0.25" />
+            <small class="form-text text-muted">Optional. Minimum margin (0-1) targets must meet.</small>
+            <ValidationMessage For="() => _newCampaign.MinimumTargetMargin" />
+        </div>
+        <button class="btn btn-primary" type="submit">Create</button>
+    </EditForm>
+}
+
+@code {
+    private IReadOnlyList<IGetSearchCampaigns_SearchCampaigns> _campaigns = [];
+    private CampaignInputModel _newCampaign = new();
+    private string? _error;
+
+    protected override async Task LoadAsync(CancellationToken cancellationToken)
+    {
+        var result = await Client.GetSearchCampaigns.ExecuteAsync(cancellationToken);
+        if (result.Errors is { Count: > 0 })
+        {
+            throw new InvalidOperationException(result.Errors[0].Message);
+        }
+
+        _campaigns = result.Data?.SearchCampaigns ?? [];
+    }
+
+    private async Task CreateCampaignAsync()
+    {
+        _error = null;
+
+        try
+        {
+            var result = await Client.CreateSearchCampaign.ExecuteAsync(
+                _newCampaign.Name,
+                _newCampaign.DiscoveryInstructions,
+                _newCampaign.GlobalValuationPrompt,
+                _newCampaign.MinimumTargetMargin);
+
+            if (result.Errors is { Count: > 0 })
+            {
+                _error = result.Errors[0].Message;
+                return;
+            }
+
+            _newCampaign = new CampaignInputModel();
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            _error = $"Could not create the campaign: {ex.Message}";
+        }
+    }
+}

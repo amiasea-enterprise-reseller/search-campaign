@@ -1,6 +1,6 @@
 using System.Text.Json;
 using Azure.Messaging.ServiceBus;
-using Amiasea.Reseller.SearchCampaign.Contract.Message;
+using Amiasea.Reseller.SearchCampaign.Contract.Message.Processing;
 using Wolverine;
 
 namespace Amiasea.Reseller.SearchCampaign.Worker;
@@ -31,10 +31,10 @@ public sealed class SourcingWorker(
 
     private async Task HandleMessageAsync(ProcessMessageEventArgs args)
     {
-        StartSearchCampaignMessage? message;
+        CampaignSourcingRequestMessage? message;
         try
         {
-            message = ServiceBusMessageSerializer.Deserialize<StartSearchCampaignMessage>(
+            message = ServiceBusMessageSerializer.Deserialize<CampaignSourcingRequestMessage>(
                 args.Message.Body);
         }
         catch (JsonException ex)

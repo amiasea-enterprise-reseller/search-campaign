@@ -4,7 +4,7 @@ using sc = Amiasea.Reseller.SearchCampaign.Data.Entity;
 
 namespace Amiasea.Reseller.SearchCampaign.Data.Configuration;
 
-public class SearchCampaignConfiguration : IEntityTypeConfiguration<sc.SearchCampaign>
+public class SearchCampaignConfiguration
 {
     public void Configure(EntityTypeBuilder<sc.SearchCampaign> builder)
     {

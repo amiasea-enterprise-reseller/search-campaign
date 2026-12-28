@@ -1,0 +1,54 @@
+{
+  "rules": [
+    {
+      "name": "listing-discovery",
+      "contains": [ "\"listings\"" ],
+      "response": {
+        "listings": [
+          {
+            "listingUrl": "https://example.test/listings/scenario-panasonic-lot",
+            "rawTitle": "Panasonic KX-TDA100 business phone system lot",
+            "rawDescription": "Scenario listing for the qualification workflow.",
+            "askingPrice": 185.0,
+            "currencyCode": "USD",
+            "externalListingId": "scenario-panasonic-001",
+            "sellerName": "ScenarioSeller"
+          }
+        ]
+      }
+    },
+    {
+      "name": "listing-itemization",
+      "contains": [ "itemization assistant" ],
+      "response": {
+        "items": [
+          { "partNumber": "KX-TDA100", "condition": "Used" },
+          { "partNumber": "KX-DT343", "condition": "Used" }
+        ]
+      }
+    },
+    {
+      "name": "listing-valuation",
+      "contains": [ "valuation assistant" ],
+      "response": {
+        "value": 350.0,
+        "justification": "Scenario valuation: estimated resale value."
+      }
+    },
+    {
+      "name": "listing-qualification",
+      "contains": [ "qualification assistant" ],
+      "response": {
+        "isQualified": true,
+        "reason": "Scenario qualification: listing meets the campaign criteria."
+      }
+    }
+  ],
+  "expectations": {
+    "listingUrl": "https://example.test/listings/scenario-panasonic-lot",
+    "externalListingId": "scenario-panasonic-001",
+    "itemCount": 2,
+    "valuationValue": 350.0,
+    "status": "Qualified"
+  }
+}

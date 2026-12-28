@@ -1,0 +1,67 @@
+mutation CreateSearchCampaign(
+  $name: String!
+  $discoveryInstructions: String!
+  $globalValuationPrompt: String!
+  $minimumTargetMargin: Decimal
+) {
+  createSearchCampaign(
+    name: $name
+    discoveryInstructions: $discoveryInstructions
+    globalValuationPrompt: $globalValuationPrompt
+    minimumTargetMargin: $minimumTargetMargin
+  ) {
+    id
+    name
+    discoveryInstructions
+    globalValuationPrompt
+    minimumTargetMargin
+  }
+}
+
+mutation UpdateSearchCampaign(
+  $id: Int!
+  $name: String
+  $discoveryInstructions: String
+  $globalValuationPrompt: String
+  $minimumTargetMargin: Decimal
+  $isActive: Boolean
+) {
+  updateSearchCampaign(
+    id: $id
+    name: $name
+    discoveryInstructions: $discoveryInstructions
+    globalValuationPrompt: $globalValuationPrompt
+    minimumTargetMargin: $minimumTargetMargin
+    isActive: $isActive
+  ) {
+    id
+    name
+    discoveryInstructions
+    globalValuationPrompt
+    minimumTargetMargin
+  }
+}
+
+mutation AddSearchTarget(
+  $searchCampaignId: Int!
+  $fuzzyQuery: String!
+  $isPartOrComponent: Boolean!
+  $estimatedResaleValue: Decimal
+) {
+  addSearchTarget(
+    searchCampaignId: $searchCampaignId
+    fuzzyQuery: $fuzzyQuery
+    isPartOrComponent: $isPartOrComponent
+    estimatedResaleValue: $estimatedResaleValue
+  ) {
+    id
+    searchCampaignId
+    fuzzyQuery
+    isPartOrComponent
+    estimatedResaleValue
+  }
+}
+
+mutation StartSourcingRun($searchCampaignId: Int!) {
+  startSourcingRun(searchCampaignId: $searchCampaignId)
+}

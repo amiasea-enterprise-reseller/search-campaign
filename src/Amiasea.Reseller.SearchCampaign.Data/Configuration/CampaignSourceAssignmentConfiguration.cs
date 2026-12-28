@@ -4,7 +4,7 @@ using Amiasea.Reseller.SearchCampaign.Data.Entity;
 
 namespace Amiasea.Reseller.SearchCampaign.Data.Configuration;
 
-public class CampaignSourceAssignmentConfiguration : IEntityTypeConfiguration<CampaignSourceAssignment>
+public class CampaignSourceAssignmentConfiguration
 {
     public void Configure(EntityTypeBuilder<CampaignSourceAssignment> builder)
     {

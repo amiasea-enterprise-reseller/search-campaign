@@ -4,7 +4,7 @@ using Amiasea.Reseller.SearchCampaign.Data.Entity;
 
 namespace Amiasea.Reseller.SearchCampaign.Data.Configuration;
 
-public class ListingValuationConfiguration : IEntityTypeConfiguration<ListingValuation>
+public class ListingValuationConfiguration
 {
     public void Configure(EntityTypeBuilder<ListingValuation> builder)
     {
@@ -21,9 +21,7 @@ public class ListingValuationConfiguration : IEntityTypeConfiguration<ListingVal
         builder.Property(x => x.Justification)
             .IsRequired();
 
-        builder.HasOne(x => x.ListingValuationEvent)
-            .WithOne()
-            .HasForeignKey<ListingValuation>(x => x.ListingValuationEventId)
-            .OnDelete(DeleteBehavior.Restrict);
+        // The relationship to ListingValuationEvent is configured from the event side
+        // (ListingValuationEventConfiguration) with the FK on ListingValuationId.
     }
 }

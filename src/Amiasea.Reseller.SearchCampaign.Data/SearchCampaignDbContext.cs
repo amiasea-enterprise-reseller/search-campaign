@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Amiasea.Reseller.Common.Data;
 using Amiasea.Reseller.SearchCampaign.Data.Entity;
 using Amiasea.Reseller.SearchCampaign.Data.Entity.Event;
+using Amiasea.Reseller.SearchCampaign.Data.Configuration;
 
 namespace Amiasea.Reseller.SearchCampaign.Data;
 
@@ -54,6 +55,21 @@ public class SearchCampaignDbContext(DbContextOptions<SearchCampaignDbContext> o
         // TPT mapping for event hierarchy (same domain)
         modelBuilder.Entity<ListingAnalysisEvent>().UseTptMappingStrategy();
 
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(SearchCampaignDbContext).Assembly);
+        new AnalysisInstructionConfiguration().Configure(modelBuilder.Entity<AnalysisInstruction>());
+        new AnalysisRunConfiguration().Configure(modelBuilder.Entity<AnalysisRun>());
+        new CampaignQuotaConfiguration().Configure(modelBuilder.Entity<CampaignQuota>());
+        new CampaignQuotaUsageConfiguration().Configure(modelBuilder.Entity<CampaignQuotaUsage>());
+        new CampaignSourceAssignmentConfiguration().Configure(modelBuilder.Entity<CampaignSourceAssignment>());
+        new ItemizedProductConfiguration().Configure(modelBuilder.Entity<ItemizedProduct>());
+        new ListingAnalysisEventConfiguration().Configure(modelBuilder.Entity<ListingAnalysisEvent>());
+        new ListingConfiguration().Configure(modelBuilder.Entity<Listing>());
+        new ListingItemizationEventConfiguration().Configure(modelBuilder.Entity<ListingItemizationEvent>());
+        new ListingStatusWorkflowConfiguration().Configure(modelBuilder.Entity<ListingStatusWorkflow>());
+        new ListingValuationConfiguration().Configure(modelBuilder.Entity<ListingValuation>());
+        new ListingValuationEventConfiguration().Configure(modelBuilder.Entity<ListingValuationEvent>());
+        new SearchCampaignConfiguration().Configure(modelBuilder.Entity<Amiasea.Reseller.SearchCampaign.Data.Entity.SearchCampaign>());
+        new SearchTargetConfiguration().Configure(modelBuilder.Entity<SearchTarget>());
+        new SourceConfigConfiguration().Configure(modelBuilder.Entity<SourceConfig>());
+        new SourceProviderConfiguration().Configure(modelBuilder.Entity<SourceProvider>());
     }
 }

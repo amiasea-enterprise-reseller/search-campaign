@@ -48,6 +48,30 @@ public sealed class SearchCampaignDiscoveryTestFixture
     protected override SearchCampaignDbContext CreateDbContext(
         DbContextOptions<SearchCampaignDbContext> options) => new(options);
 
+    public async Task ResetAsync()
+    {
+        await using var db = CreateDbContext();
+        await db.Database.ExecuteSqlRawAsync(
+            """
+            UPDATE Campaign.Listings SET ListingStatusWorkflowId = NULL;
+            DELETE FROM Campaign.ListingStatusWorkflows;
+            DELETE FROM Campaign.ItemizedProducts;
+            DELETE FROM Campaign.ListingItemizationEvents;
+            DELETE FROM Campaign.ListingValuationEvents;
+            DELETE FROM Campaign.ListingAnalysisEvents;
+            DELETE FROM Campaign.ListingValuations;
+            DELETE FROM Campaign.Listings;
+            DELETE FROM Campaign.AnalysisRuns;
+            DELETE FROM Campaign.AnalysisInstructions;
+            DELETE FROM Campaign.CampaignSourceAssignments;
+            DELETE FROM Campaign.QuotaUsages;
+            DELETE FROM Campaign.Quotas;
+            DELETE FROM Campaign.SourceConfigs;
+            DELETE FROM Campaign.SourceProviders;
+            DELETE FROM Campaign.SearchCampaigns;
+            """);
+    }
+
     protected override async Task StopAsync(
         DistributedApplication app,
         CancellationToken cancellationToken) =>

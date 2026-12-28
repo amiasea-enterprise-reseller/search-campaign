@@ -1,0 +1,35 @@
+query GetSearchCampaigns {
+  searchCampaigns {
+    id
+    name
+    discoveryInstructions
+    globalValuationPrompt
+    minimumTargetMargin
+  }
+}
+
+query GetSearchCampaignById($id: Int!) {
+  searchCampaignById(id: $id) {
+    campaign {
+      id
+      name
+      discoveryInstructions
+      globalValuationPrompt
+      minimumTargetMargin
+    }
+    isActive
+    sourceAssignments {
+      id
+      sourceProviderId
+      sourceProviderCode
+      searchInstructions
+    }
+    targets {
+      id
+      searchCampaignId
+      fuzzyQuery
+      isPartOrComponent
+      estimatedResaleValue
+    }
+  }
+}

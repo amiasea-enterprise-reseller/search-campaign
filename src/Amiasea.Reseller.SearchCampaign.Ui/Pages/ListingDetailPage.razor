@@ -1,0 +1,118 @@
+@page "/search-campaign/listings/{Id:int}"
+@layout SearchCampaignLayout
+@rendermode InteractiveServer
+@inherits SearchCampaignPageBase
+@inject ISearchCampaignClient Client
+
+<PageHeading Title="Listing Details" Description="Listing data, status, and analysis runs with their evidence." />
+
+@if (LoadError is not null)
+{
+    <div class="alert alert-warning">@LoadError</div>
+}
+else if (IsLoading || _detail is null)
+{
+    <LoadingSpinner Text="Loading listing..." />
+}
+else
+{
+    var listing = _detail.Listing;
+
+    <h4>Listing @listing.Id</h4>
+    <dl class="row">
+        <dt class="col-sm-3">Title</dt>
+        <dd class="col-sm-9">@listing.RawTitle</dd>
+        <dt class="col-sm-3">URL</dt>
+        <dd class="col-sm-9"><a href="@listing.ListingUrl" target="_blank">@listing.ListingUrl</a></dd>
+        <dt class="col-sm-3">Asking Price</dt>
+        <dd class="col-sm-9">@listing.AskingPrice @listing.CurrencyCode</dd>
+        <dt class="col-sm-3">Est. Resale Value</dt>
+        <dd class="col-sm-9">@listing.TotalEstimatedResaleValue</dd>
+        <dt class="col-sm-3">Status</dt>
+        <dd class="col-sm-9">@_detail.Status</dd>
+        <dt class="col-sm-3">Seller</dt>
+        <dd class="col-sm-9">@listing.SellerName</dd>
+        <dt class="col-sm-3">Discovered</dt>
+        <dd class="col-sm-9">@listing.DiscoveredAt</dd>
+    </dl>
+
+    <h4 class="mt-4">Analysis Runs</h4>
+    @if (_detail.AnalysisRuns.Count == 0)
+    {
+        <p>No analysis runs yet.</p>
+    }
+    else
+    {
+        @foreach (var run in _detail.AnalysisRuns)
+        {
+            <div class="card mb-3">
+                <div class="card-header">Run @run.Id</div>
+                <div class="card-body">
+                    @if (run.Events.Count == 0)
+                    {
+                        <p>No events.</p>
+                    }
+                    else
+                    {
+                        @foreach (var ev in run.Events)
+                        {
+                            <div class="mb-3 border rounded p-2">
+                                <strong>@ev.Kind</strong> — @ev.OccurredAt
+                                @if (ev.Items.Count > 0)
+                                {
+                                    <table class="table table-sm mt-2">
+                                        <thead>
+                                            <tr><th>Part Number</th><th>Condition</th></tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in ev.Items)
+                                            {
+                                                <tr>
+                                                    <td>@item.PartNumber</td>
+                                                    <td>@item.Condition</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                }
+                                @if (ev.Valuation is not null)
+                                {
+                                    <div class="mt-2">
+                                        Value: <strong>@ev.Valuation.Value</strong>
+                                        <div class="text-muted">@ev.Valuation.Justification</div>
+                                    </div>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(ev.EvidenceJson))
+                                {
+                                    <details class="mt-2">
+                                        <summary>Evidence</summary>
+                                        <pre class="mt-1"><code>@ev.EvidenceJson</code></pre>
+                                    </details>
+                                }
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        }
+    }
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private IGetListingById_ListingById? _detail;
+
+    protected override async Task LoadAsync(CancellationToken cancellationToken)
+    {
+        var result = await Client.GetListingById.ExecuteAsync(Id, cancellationToken);
+        if (result.Errors is { Count: > 0 })
+        {
+            throw new InvalidOperationException(result.Errors[0].Message);
+        }
+
+        _detail = result.Data?.ListingById
+            ?? throw new InvalidOperationException($"Listing {Id} was not found.");
+    }
+}

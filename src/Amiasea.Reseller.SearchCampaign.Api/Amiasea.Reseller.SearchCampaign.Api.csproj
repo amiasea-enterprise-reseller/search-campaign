@@ -6,4 +6,15 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Amiasea.Reseller.SearchCampaign.Operation\Amiasea.Reseller.SearchCampaign.Operation.csproj" />
+    <ProjectReference Include="..\..\..\common\src\Amiasea.Reseller.Common.ServiceDefaults\Amiasea.Reseller.Common.ServiceDefaults.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="HotChocolate.AspNetCore" Version="16.8.2" />
+    <PackageReference Include="HotChocolate.AspNetCore.CommandLine" Version="16.8.2" />
+    <PackageReference Include="WolverineFx" Version="7.4.3" />
+  </ItemGroup>
+
 </Project>

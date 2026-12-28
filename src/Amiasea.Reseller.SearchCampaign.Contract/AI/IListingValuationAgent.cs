@@ -13,4 +13,4 @@ public interface IListingValuationAgent
 
 public sealed record ValuateListingRequest(ListingRecord Listing, SearchCampaignRecord Campaign, IReadOnlyList<ItemizedProductRecord> Items);
 
-public sealed record ValuateListingResponse(decimal Value, string Justification);
+public sealed record ValuateListingResult(decimal Value, string Justification);

@@ -1,0 +1,60 @@
+query GetListings($searchCampaignId: Int!) {
+  listings(searchCampaignId: $searchCampaignId) {
+    id
+    listingUrl
+    externalListingId
+    rawTitle
+    currencyCode
+    askingPrice
+    totalEstimatedResaleValue
+    status
+    discoveredAt
+  }
+}
+
+query GetListingById($id: Int!) {
+  listingById(id: $id) {
+    listing {
+      id
+      searchCampaignId
+      sourceConfigId
+      listingUrl
+      externalListingId
+      rawTitle
+      rawDescription
+      currencyCode
+      askingPrice
+      postedAt
+      endsAt
+      sellerName
+      contactEmail
+      contactPhone
+      directMessageUrl
+      totalEstimatedResaleValue
+      discoveredAt
+    }
+    status
+    analysisRuns {
+      id
+      events {
+        id
+        kind
+        occurredAt
+        evidenceJson
+        analysisInstructionId
+        items {
+          id
+          listingId
+          listingItemizationEventId
+          partNumber
+          condition
+        }
+        valuation {
+          id
+          value
+          justification
+        }
+      }
+    }
+  }
+}

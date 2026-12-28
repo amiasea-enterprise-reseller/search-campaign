@@ -1,0 +1,32 @@
+query GetAnalysisInstructions($kind: AnalysisInstructionKind) {
+  analysisInstructions(kind: $kind) {
+    id
+    name
+    promptTemplate
+    modelName
+    version
+    kind
+  }
+}
+
+query GetSourceProviders {
+  sourceProviders {
+    id
+    code
+    name
+    type
+    websiteUrl
+    isEnabled
+  }
+}
+
+query GetSourceConfigs {
+  sourceConfigs {
+    id
+    sourceProviderId
+    name
+    endpoint
+    configurationJson
+    isEnabled
+  }
+}

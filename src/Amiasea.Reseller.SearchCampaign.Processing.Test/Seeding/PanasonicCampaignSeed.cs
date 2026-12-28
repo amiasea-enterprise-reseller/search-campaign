@@ -5,8 +5,21 @@ namespace Amiasea.Reseller.SearchCampaign.Processing.Test.Seeding;
 
 public static class PanasonicCampaignSeed
 {
-    public static Amiasea.Reseller.SearchCampaign.Data.Entity.SearchCampaign CreateActiveCampaign()
+    internal static Amiasea.Reseller.SearchCampaign.Data.Entity.SearchCampaign CreateActiveCampaign()
     {
+        var sourceConfig = new Amiasea.Reseller.SearchCampaign.Data.Entity.SourceConfig
+        {
+            Name = "Craigslist",
+            IsEnabled = true,
+            SourceProvider = new Amiasea.Reseller.SearchCampaign.Data.Entity.SourceProvider
+            {
+                Code = "craigslist",
+                Name = "Craigslist",
+                Type = Amiasea.Reseller.SearchCampaign.Data.Entity.SourceProviderType.Classifieds,
+                IsEnabled = true
+            }
+        };
+
         return new Amiasea.Reseller.SearchCampaign.Data.Entity.SearchCampaign
         {
             Name = "Panasonic Business Phone Systems - Lot Buys",
@@ -39,18 +52,7 @@ public static class PanasonicCampaignSeed
                 {
                     IsEnabled = true,
                     AssignmentInstructions = "Search Craigslist for complete Panasonic business phone systems.",
-                    SourceConfig = new Amiasea.Reseller.SearchCampaign.Data.Entity.SourceConfig
-                    {
-                        Name = "Craigslist",
-                        IsEnabled = true,
-                        SourceProvider = new Amiasea.Reseller.SearchCampaign.Data.Entity.SourceProvider
-                        {
-                            Code = "craigslist",
-                            Name = "Craigslist",
-                            Type = Amiasea.Reseller.SearchCampaign.Data.Entity.SourceProviderType.Classifieds,
-                            IsEnabled = true
-                        }
-                    }
+                    SourceConfig = sourceConfig
                 }
             },
             Quotas =
@@ -59,13 +61,15 @@ public static class PanasonicCampaignSeed
                 {
                     Metric = CampaignQuotaMetric.SearchRequests,
                     Window = CampaignQuotaWindow.PerRun,
-                    MaximumUnits = 2
+                    MaximumUnits = 2,
+                    SourceConfig = sourceConfig
                 },
                 new CampaignQuota
                 {
                     Metric = CampaignQuotaMetric.CandidateListings,
                     Window = CampaignQuotaWindow.PerRun,
-                    MaximumUnits = 2
+                    MaximumUnits = 2,
+                    SourceConfig = sourceConfig
                 }
             }
         };

@@ -1,0 +1,83 @@
+mutation CreateSourceProvider(
+  $code: String!
+  $name: String!
+  $type: SourceProviderTypeRecord!
+  $websiteUrl: String
+) {
+  createSourceProvider(
+    code: $code
+    name: $name
+    type: $type
+    websiteUrl: $websiteUrl
+  ) {
+    id
+    code
+    name
+    type
+    websiteUrl
+    isEnabled
+  }
+}
+
+mutation CreateSourceConfig(
+  $sourceProviderId: Int!
+  $name: String!
+  $endpoint: String
+  $configurationJson: String
+  $isEnabled: Boolean!
+) {
+  createSourceConfig(
+    sourceProviderId: $sourceProviderId
+    name: $name
+    endpoint: $endpoint
+    configurationJson: $configurationJson
+    isEnabled: $isEnabled
+  ) {
+    id
+    sourceProviderId
+    name
+    endpoint
+    configurationJson
+    isEnabled
+  }
+}
+
+mutation AssignSourceToCampaign(
+  $searchCampaignId: Int!
+  $sourceConfigId: Int!
+  $assignmentInstructions: String
+  $isEnabled: Boolean!
+) {
+  assignSourceToCampaign(
+    searchCampaignId: $searchCampaignId
+    sourceConfigId: $sourceConfigId
+    assignmentInstructions: $assignmentInstructions
+    isEnabled: $isEnabled
+  ) {
+    id
+    sourceProviderId
+    sourceProviderCode
+    searchInstructions
+  }
+}
+
+mutation CreateAnalysisInstruction(
+  $name: String!
+  $promptTemplate: String!
+  $modelName: String!
+  $kind: AnalysisInstructionKind!
+) {
+  createAnalysisInstruction(
+    name: $name
+    promptTemplate: $promptTemplate
+    modelName: $modelName
+    kind: $kind
+  ) {
+    id
+    name
+    promptTemplate
+    modelName
+    version
+    kind
+  }
+}

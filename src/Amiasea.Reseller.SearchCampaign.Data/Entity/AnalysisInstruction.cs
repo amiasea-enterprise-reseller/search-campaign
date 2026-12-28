@@ -1,3 +1,5 @@
+using Amiasea.Reseller.SearchCampaign.Contract.Record;
+
 namespace Amiasea.Reseller.SearchCampaign.Data.Entity;
 
 public class AnalysisInstruction
@@ -9,4 +11,5 @@ public class AnalysisInstruction
     public int Version { get; set; } = 1;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public bool IsActive { get; set; } = true;
+    public AnalysisInstructionKind Kind { get; set; }
 }

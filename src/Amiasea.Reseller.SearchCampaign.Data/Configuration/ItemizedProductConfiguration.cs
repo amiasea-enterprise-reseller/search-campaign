@@ -4,7 +4,7 @@ using Amiasea.Reseller.SearchCampaign.Data.Entity;
 
 namespace Amiasea.Reseller.SearchCampaign.Data.Configuration;
 
-public class ItemizedProductConfiguration : IEntityTypeConfiguration<ItemizedProduct>
+public class ItemizedProductConfiguration
 {
     public void Configure(EntityTypeBuilder<ItemizedProduct> builder)
     {
