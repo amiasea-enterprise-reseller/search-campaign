@@ -23,7 +23,7 @@
 
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\common\test\Amiasea.Reseller.Common.Test\Amiasea.Reseller.Common.Test.csproj" />
+    <ProjectReference Include="..\..\..\common\src\Amiasea.Reseller.Common.Test\Amiasea.Reseller.Common.Test.csproj" />
     <ProjectReference Include="..\..\src\Amiasea.Reseller.SearchCampaign.Contract\Amiasea.Reseller.SearchCampaign.Contract.csproj" />
     <ProjectReference Include="..\..\src\Amiasea.Reseller.SearchCampaign.Data\Amiasea.Reseller.SearchCampaign.Data.csproj" />
     <ProjectReference Include="..\..\src\Amiasea.Reseller.SearchCampaign.Processing\Amiasea.Reseller.SearchCampaign.Processing.csproj" />
