@@ -8,7 +8,7 @@ namespace Amiasea.Reseller.SearchCampaign.Worker.Test.Fixtures;
 public sealed class SearchCampaignDiscoveryTestFixture
     : ServiceBusTestFixture<Projects.Amiasea_Aspire_Capability_Architect_AppHost, TestInfrastructureOutput, SearchCampaignDbContext>
 {
-    private const string WorkflowResourceName = "search-campaign";
+    private const string WorkflowResourceName = "reseller";
 
     protected override string[] GetAppHostArgs(Microsoft.Extensions.Configuration.IConfiguration configuration)
     {
