@@ -16,8 +16,6 @@ builder.AddServiceDefaults();
 
 builder.AddAzureServiceBusClient("messaging");
 
-builder.Services.AddSearchCampaignProcessing(builder.Configuration);
-
 builder.Services.AddOptions<SearchCampaignSection>()
     .Bind(builder.Configuration.GetSection("SearchCampaign"))
     .ValidateOnStart();
