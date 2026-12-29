@@ -24,10 +24,10 @@
     <Project Path="src/Amiasea.Reseller.SearchCampaign.Job/Amiasea.Reseller.SearchCampaign.Job.csproj" />
   </Folder>
   <Folder Name="/search-campaign/test/">
-    <Project Path="src/Amiasea.Reseller.SearchCampaign.Api.Test/Amiasea.Reseller.SearchCampaign.Api.Test.csproj" />
-    <Project Path="src/Amiasea.Reseller.SearchCampaign.Processing.Test/Amiasea.Reseller.SearchCampaign.Processing.Test.csproj" />
-    <Project Path="src/Amiasea.Reseller.SearchCampaign.Ui.Test/Amiasea.Reseller.SearchCampaign.Ui.Test.csproj" />
-    <Project Path="src/Amiasea.Reseller.SearchCampaign.Worker.Test/Amiasea.Reseller.SearchCampaign.Worker.Test.csproj" />
+    <Project Path="test/Amiasea.Reseller.SearchCampaign.Api.Test/Amiasea.Reseller.SearchCampaign.Api.Test.csproj" />
+    <Project Path="test/Amiasea.Reseller.SearchCampaign.Processing.Test/Amiasea.Reseller.SearchCampaign.Processing.Test.csproj" />
+    <Project Path="test/Amiasea.Reseller.SearchCampaign.Ui.Test/Amiasea.Reseller.SearchCampaign.Ui.Test.csproj" />
+    <Project Path="test/Amiasea.Reseller.SearchCampaign.Worker.Test/Amiasea.Reseller.SearchCampaign.Worker.Test.csproj" />
   </Folder>
   <Folder Name="/search-campaign/ui/">
     <Project Path="src/Amiasea.Reseller.SearchCampaign.Ui/Amiasea.Reseller.SearchCampaign.Ui.csproj" />

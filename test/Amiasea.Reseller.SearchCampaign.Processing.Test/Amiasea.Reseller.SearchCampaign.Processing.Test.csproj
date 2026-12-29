@@ -23,10 +23,10 @@
 
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\common\src\Amiasea.Reseller.Common.Test\Amiasea.Reseller.Common.Test.csproj" />
-    <ProjectReference Include="..\Amiasea.Reseller.SearchCampaign.Contract\Amiasea.Reseller.SearchCampaign.Contract.csproj" />
-    <ProjectReference Include="..\Amiasea.Reseller.SearchCampaign.Data\Amiasea.Reseller.SearchCampaign.Data.csproj" />
-    <ProjectReference Include="..\Amiasea.Reseller.SearchCampaign.Processing\Amiasea.Reseller.SearchCampaign.Processing.csproj" />
+    <ProjectReference Include="..\..\..\common\test\Amiasea.Reseller.Common.Test\Amiasea.Reseller.Common.Test.csproj" />
+    <ProjectReference Include="..\..\src\Amiasea.Reseller.SearchCampaign.Contract\Amiasea.Reseller.SearchCampaign.Contract.csproj" />
+    <ProjectReference Include="..\..\src\Amiasea.Reseller.SearchCampaign.Data\Amiasea.Reseller.SearchCampaign.Data.csproj" />
+    <ProjectReference Include="..\..\src\Amiasea.Reseller.SearchCampaign.Processing\Amiasea.Reseller.SearchCampaign.Processing.csproj" />
     <ProjectReference Include="..\..\..\capability-achievement-exchange\src\Amiasea.Reseller.AchievementExchange.Data\Amiasea.Reseller.AchievementExchange.Data.csproj" />
     <ProjectReference Include="..\..\..\..\aspire-capability-architect\src\Amiasea.Aspire.Capability.Architect.AppHost\Amiasea.Aspire.Capability.Architect.AppHost.csproj" IsAspireHost="true"/>
   </ItemGroup>
