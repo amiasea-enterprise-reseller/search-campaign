@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Worker">
+<Project Sdk="Microsoft.NET.Sdk.Worker">
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Amiasea.Reseller.SearchCampaign.Contract\Amiasea.Reseller.SearchCampaign.Contract.csproj" />
+    <ProjectReference Include="..\Amiasea.Reseller.SearchCampaign.Job\Amiasea.Reseller.SearchCampaign.Job.csproj" />
     <ProjectReference Include="..\Amiasea.Reseller.SearchCampaign.Processing\Amiasea.Reseller.SearchCampaign.Processing.csproj" />
     <ProjectReference Include="..\..\..\common\src\Amiasea.Reseller.Common.Provider\Amiasea.Reseller.Common.Provider.csproj" />
     <ProjectReference Include="..\..\..\common\src\Amiasea.Reseller.Common.ServiceDefaults\Amiasea.Reseller.Common.ServiceDefaults.csproj" />

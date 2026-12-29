@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Wolverine;
+using Amiasea.Reseller.Common.ServiceDefaults;
 using Amiasea.Reseller.SearchCampaign.Api.HealthChecks;
 using Amiasea.Reseller.SearchCampaign.Data;
 
@@ -14,11 +15,17 @@ public sealed class SearchCampaignWolverineExtension : IWolverineExtension
 
         options.CodeGeneration.AlwaysUseServiceLocationFor<SearchCampaignDbContext>();
 
-        var configuration = new ConfigurationBuilder()
+        var configurationBuilder = new ConfigurationBuilder()
             .SetBasePath(Directory.GetCurrentDirectory())
             .AddJsonFile("appsettings.json", optional: true, reloadOnChange: false)
-            .AddEnvironmentVariables()
-            .Build();
+            .AddEnvironmentVariables();
+
+        var bootstrap = configurationBuilder.Build();
+        configurationBuilder.AddResellerAppConfiguration(bootstrap);
+        var configuration = configurationBuilder.Build();
+
+        options.Services.AddSingleton(
+            new AgentInstructions(configuration, "SearchCampaign"));
 
         options.AddSearchCampaignMessaging(configuration);
 

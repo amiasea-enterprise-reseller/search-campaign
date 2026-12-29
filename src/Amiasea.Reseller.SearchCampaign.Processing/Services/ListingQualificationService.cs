@@ -1,3 +1,6 @@
+using System.Text.Json;
+using Amiasea.Reseller.AchievementExchange.Contract.Message.Data;
+using Amiasea.Reseller.AchievementExchange.Contract.Record;
 using Amiasea.Reseller.SearchCampaign.Contract.AI;
 using Amiasea.Reseller.SearchCampaign.Contract.Message.Data;
 using Amiasea.Reseller.SearchCampaign.Contract.Record;
@@ -39,6 +42,20 @@ public sealed class ListingQualificationService(
                 result.IsQualified ? ListingStatusRecord.Qualified : ListingStatusRecord.Rejected,
                 context.AnalysisRunId,
                 correlationId));
+
+        if (result.IsQualified)
+        {
+            await messageBus.InvokeAsync<QualifiedListingAchievementRecord>(
+                new QualifiedListingAchievementRegistrationInfoMessage(
+                    listingId,
+                    context.Campaign.Id,
+                    result.Reason,
+                    "SearchCampaign",
+                    DateTime.UtcNow,
+                    correlationId,
+                    context.Items is null ? null : JsonSerializer.Serialize(context.Items)),
+                cancellationToken);
+        }
 
         return result;
     }

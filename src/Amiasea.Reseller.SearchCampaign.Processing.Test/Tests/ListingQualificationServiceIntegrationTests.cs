@@ -7,6 +7,8 @@ using Amiasea.Reseller.SearchCampaign.Data.MessageHandler;
 using Amiasea.Reseller.SearchCampaign.Processing.Test.Fixtures;
 using Amiasea.Reseller.SearchCampaign.Processing.Test.Mocks;
 using Amiasea.Reseller.SearchCampaign.Processing.Test.Seeding;
+using Amiasea.Reseller.AchievementExchange.Contract.Message.Data;
+using Amiasea.Reseller.AchievementExchange.Contract.Record;
 using Amiasea.Reseller.SearchCampaign.Contract.Message.Data;
 using Amiasea.Reseller.SearchCampaign.Contract.Record;
 using Amiasea.Reseller.SearchCampaign.Processing.Services;
@@ -130,11 +132,28 @@ public sealed class ListingQualificationServiceIntegrationTests(
                 new ValueTask(
                     new UpdateListingStatusHandler(db).HandleAsync(message, CancellationToken.None)));
 
+        QualifiedListingAchievementRegistrationInfoMessage? registeredAchievement = null;
+        qualificationBus
+            .Setup(bus => bus.InvokeAsync<QualifiedListingAchievementRecord>(
+                It.IsAny<QualifiedListingAchievementRegistrationInfoMessage>(),
+                It.IsAny<CancellationToken>()))
+            .Returns((object message, CancellationToken ct, TimeSpan? _) =>
+            {
+                registeredAchievement =
+                    (QualifiedListingAchievementRegistrationInfoMessage)message;
+                return Task.FromResult<QualifiedListingAchievementRecord>(null!);
+            });
+
         var service = new ListingQualificationService(
             new MockListingQualificationAgent(),
             qualificationBus.Object);
 
         await service.QualifyAsync(listing.Id, "qualification-test", CancellationToken.None);
+
+        Assert.NotNull(registeredAchievement);
+        Assert.Equal(listing.Id, registeredAchievement.ListingId);
+        Assert.Equal(campaign.Id, registeredAchievement.CampaignId);
+        Assert.Equal("SearchCampaign", registeredAchievement.SourceCapability);
 
         var qualifiedListing = await db.Listings
             .Include(l => l.ListingStatusWorkflow)

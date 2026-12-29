@@ -11,7 +11,9 @@ using Amiasea.Reseller.SearchCampaign.Processing;
 using Amiasea.Reseller.SearchCampaign.Processing.MessageHandler;
 using Amiasea.Reseller.SearchCampaign.Processing.Services;
 using Amiasea.Reseller.SearchCampaign.Worker;
+using Amiasea.Reseller.SearchCampaign.Job;
 using Amiasea.Reseller.Common.Provider.AI;
+using Amiasea.Reseller.Common.ServiceDefaults;
 
 namespace Amiasea.Reseller.SearchCampaign.Worker;
 
@@ -48,17 +50,24 @@ public sealed class WolverineExtension : IWolverineExtension
         options.Services.AddHttpClient();
 
         // Register LLM clients, agents, and processing services via IConfiguration read from config files
-        var config = new ConfigurationBuilder()
+        var configurationBuilder = new ConfigurationBuilder()
             .SetBasePath(Directory.GetCurrentDirectory())
             .AddJsonFile("appsettings.json", optional: true, reloadOnChange: false)
-            .AddEnvironmentVariables()
-            .Build();
+            .AddEnvironmentVariables();
+
+        var bootstrap = configurationBuilder.Build();
+        configurationBuilder.AddResellerAppConfiguration(bootstrap);
+        var config = configurationBuilder.Build();
+
+        options.Services.AddSingleton(
+            new AgentInstructions(config, "SearchCampaign"));
 
         // The worker hub image runs its own Program.cs; telemetry is registered
         // here so it lives in the actual host process.
         options.Services.AddResellerTelemetry(config, "search-campaign-worker");
 
         options.Services.AddSearchCampaignProcessing(config);
+        options.Services.AddSearchCampaignJobs(config);
 
         // Service Bus client registration (host worker doesn't call AddAzureServiceBusClient)
         options.Services.AddSingleton(sp =>

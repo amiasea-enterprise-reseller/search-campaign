@@ -1,7 +1,15 @@
-# Search Campaign — Feature Specification (Discussion Draft)
+# Search Campaign — Discussion Notepad
 
-> Status: draft for discussion. Feature-comprehension focused; solution-level
-> patterns and technical conventions live in each project's README.
+> Free-form working notes for feature comprehension and open questions.
+> This file is **not** the formal spec and is not validated by tooling.
+>
+> Rules:
+> - Do not restate decisions already recorded in the formal spec
+>   (workspace-root `openspec/specs/search-campaign/spec.md`).
+> - When a discussion point is settled, promote it into the formal spec
+>   (or an OpenSpec change proposal) and remove it from this notepad.
+> - Technical conventions and project references live in each project's
+>   README, not here.
 
 ## Purpose
 

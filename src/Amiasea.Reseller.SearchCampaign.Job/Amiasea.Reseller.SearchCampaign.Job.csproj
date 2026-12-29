@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Quartz.Extensions.Hosting" Version="4.10.1" />
+    <PackageReference Include="WolverineFx" Version="7.4.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Amiasea.Reseller.SearchCampaign.Contract\Amiasea.Reseller.SearchCampaign.Contract.csproj" />
+  </ItemGroup>
+
+</Project>

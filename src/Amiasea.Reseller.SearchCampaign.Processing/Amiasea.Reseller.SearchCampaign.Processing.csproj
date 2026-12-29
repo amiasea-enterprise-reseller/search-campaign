@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
@@ -19,7 +19,10 @@
   <ItemGroup>
     <ProjectReference Include="..\Amiasea.Reseller.SearchCampaign.Contract\Amiasea.Reseller.SearchCampaign.Contract.csproj" />
     <ProjectReference Include="..\Amiasea.Reseller.SearchCampaign.Data\Amiasea.Reseller.SearchCampaign.Data.csproj" />
-    <ProjectReference Include="../../../common/src/Amiasea.Reseller.Common.Provider\Amiasea.Reseller.Common.Provider.csproj" />
+    <ProjectReference Include="../../../common/src/Amiasea.Reseller.Common.Contract/Amiasea.Reseller.Common.Contract.csproj" />
+    <ProjectReference Include="../../../common/src/Amiasea.Reseller.Common.ServiceDefaults/Amiasea.Reseller.Common.ServiceDefaults.csproj" />
+    <ProjectReference Include="../../../common/src/Amiasea.Reseller.Common.Provider/Amiasea.Reseller.Common.Provider.csproj" />
+    <ProjectReference Include="../../../capability-achievement-exchange/src/Amiasea.Reseller.AchievementExchange.Contract/Amiasea.Reseller.AchievementExchange.Contract.csproj" />
   </ItemGroup>
 
 </Project>

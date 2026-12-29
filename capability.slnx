@@ -20,6 +20,9 @@
   <Folder Name="/search-campaign/operation/">
     <Project Path="src/Amiasea.Reseller.SearchCampaign.Operation/Amiasea.Reseller.SearchCampaign.Operation.csproj" />
   </Folder>
+  <Folder Name="/search-campaign/job/">
+    <Project Path="src/Amiasea.Reseller.SearchCampaign.Job/Amiasea.Reseller.SearchCampaign.Job.csproj" />
+  </Folder>
   <Folder Name="/search-campaign/test/">
     <Project Path="src/Amiasea.Reseller.SearchCampaign.Api.Test/Amiasea.Reseller.SearchCampaign.Api.Test.csproj" />
     <Project Path="src/Amiasea.Reseller.SearchCampaign.Processing.Test/Amiasea.Reseller.SearchCampaign.Processing.Test.csproj" />

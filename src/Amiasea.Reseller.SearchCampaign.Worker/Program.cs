@@ -8,6 +8,7 @@ using Amiasea.Reseller.SearchCampaign.Contract.AI;
 using Amiasea.Reseller.SearchCampaign.Processing;
 using Amiasea.Reseller.SearchCampaign.Processing.Services;
 using Amiasea.Reseller.SearchCampaign.Worker;
+using Quartz;
 
 var builder = Host.CreateApplicationBuilder(args);
 
@@ -22,6 +23,9 @@ builder.Services.AddOptions<SearchCampaignSection>()
     .ValidateOnStart();
 
 builder.UseWolverine(opts => { });
+
+builder.AddQuartz();
+builder.AddQuartzHostedService();
 
 builder.Services.AddDbContext<SearchCampaignDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("search-campaign-db")));

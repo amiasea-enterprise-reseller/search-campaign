@@ -15,14 +15,35 @@ public static class SearchCampaignProcessingServiceCollectionExtensions
     {
         services.AddLlmClients(configuration);
 
-        services.AddScoped<AnalysisInstructionProvider>();
-        services.AddScoped<IListingDiscoveryAgent, OpenAiListingDiscoveryAgent>();
-        services.AddScoped<IListingItemizationAgent, OpenAiListingItemizationAgent>();
-        services.AddScoped<IListingValuationAgent, OpenAiListingValuationAgent>();
-        services.AddScoped<IListingQualificationAgent, OpenAiListingQualificationAgent>();
+        services.AddSearchCampaignAgents();
 
         services.AddScoped<SearchCampaignService>();
         services.AddScoped<ListingQualificationService>();
         return services;
     }
+
+    private static IServiceCollection AddSearchCampaignAgents(this IServiceCollection services)
+    {
+        foreach (var (contract, fulfiller) in AgentFulfillment)
+        {
+            services.AddScoped(contract, fulfiller);
+        }
+
+        return services;
+    }
+
+    /// <summary>
+    /// The fulfillment rule: which implementation satisfies each agent contract.
+    /// The OpenAI agents are fulfillers of the domain interfaces, not the
+    /// abstraction itself. Hard-coded for now; this map is the place to make
+    /// fulfillment configuration-driven (deterministic, mock, etc.).
+    /// </summary>
+    private static readonly IReadOnlyDictionary<Type, Type> AgentFulfillment =
+        new Dictionary<Type, Type>
+        {
+            [typeof(IListingDiscoveryAgent)] = typeof(OpenAiListingDiscoveryAgent),
+            [typeof(IListingItemizationAgent)] = typeof(OpenAiListingItemizationAgent),
+            [typeof(IListingValuationAgent)] = typeof(OpenAiListingValuationAgent),
+            [typeof(IListingQualificationAgent)] = typeof(OpenAiListingQualificationAgent),
+        };
 }

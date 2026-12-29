@@ -4,7 +4,7 @@
   "extensions": {
     "strawberryShake": {
       "name": "SearchCampaignClient",
-      "namespace": "Amiasea.Reseller.SearchCampaign.GL.Client.GraphQL",
+      "namespace": "Amiasea.Reseller.SearchCampaign.GQL.Client.GraphQL",
       "dependencyInjection": true,
       "razorComponents": true,
       "records": {

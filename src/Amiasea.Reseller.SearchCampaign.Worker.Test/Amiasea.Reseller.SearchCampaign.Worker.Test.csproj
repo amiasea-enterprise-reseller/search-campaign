@@ -30,6 +30,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\aspire-capability-architect\src\Amiasea.Aspire.Capability.Architect.AppHost\Amiasea.Aspire.Capability.Architect.AppHost.csproj" />
     <ProjectReference Include="..\Amiasea.Reseller.SearchCampaign.Worker\Amiasea.Reseller.SearchCampaign.Worker.csproj" />
+    <ProjectReference Include="..\Amiasea.Reseller.SearchCampaign.Job\Amiasea.Reseller.SearchCampaign.Job.csproj" />
     <ProjectReference Include="..\..\..\common\src\Amiasea.Reseller.Common.Test\Amiasea.Reseller.Common.Test.csproj" />
   </ItemGroup>
 
