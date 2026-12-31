@@ -8,11 +8,13 @@ namespace Amiasea.Reseller.SearchCampaign.Worker.Test.Fixtures;
 public sealed class SearchCampaignDiscoveryTestFixture
     : ServiceBusTestFixture<Projects.Amiasea_Aspire_Capability_Architect_AppHost, TestInfrastructureOutput, SearchCampaignDbContext>
 {
-    private const string WorkflowResourceName = "reseller";
+    private const string WorkflowResourceName = "reseller-workflow";
+
+    protected override string CapabilityFilterPattern => "^(search-campaign|capability-achievement-exchange)$";
 
     protected override string[] GetAppHostArgs(Microsoft.Extensions.Configuration.IConfiguration configuration)
     {
-        return [];
+        return [.. base.GetAppHostArgs(configuration), "--Parameters:start-reseller-workflow=false"];
     }
 
     protected override async Task<TestInfrastructureOutput> StartWithOutputAsync(

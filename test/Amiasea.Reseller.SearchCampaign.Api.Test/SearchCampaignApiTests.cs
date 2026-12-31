@@ -2,7 +2,7 @@ using StrawberryShake;
 using Amiasea.Reseller.SearchCampaign.Api.Test.Fixtures;
 using Amiasea.Reseller.SearchCampaign.Data.Entity;
 using Amiasea.Reseller.SearchCampaign.Data.Entity.Event;
-using Client = Amiasea.Reseller.SearchCampaign.GL.Client.GraphQL;
+using Client = Amiasea.Reseller.SearchCampaign.GQL.Client.GraphQL;
 using Contract = Amiasea.Reseller.SearchCampaign.Contract.Record;
 using SearchCampaignEntity = Amiasea.Reseller.SearchCampaign.Data.Entity.SearchCampaign;
 

@@ -12,8 +12,7 @@ StrawberryShake.
 
 ## Conventions
 
-- Generated namespace: `Amiasea.Reseller.SearchCampaign.GL.Client.GraphQL`
-  (note: `GL`, despite the `GQL` folder/project name).
+- Generated namespace: `Amiasea.Reseller.SearchCampaign.GQL.Client.GraphQL`.
 - Do not hand-edit generated code; change Operation types or operation documents
   and regenerate the schema.
 - Enum values in the schema are uppercase (e.g. `CLASSIFIEDS`).

@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-using Amiasea.Reseller.SearchCampaign.GL.Client.GraphQL;
+using Amiasea.Reseller.SearchCampaign.GQL.Client.GraphQL;
 
 namespace Amiasea.Reseller.SearchCampaign.Ui.Models;
 

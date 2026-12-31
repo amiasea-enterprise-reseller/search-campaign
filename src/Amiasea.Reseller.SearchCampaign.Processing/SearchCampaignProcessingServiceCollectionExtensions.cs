@@ -19,6 +19,7 @@ public static class SearchCampaignProcessingServiceCollectionExtensions
 
         services.AddScoped<SearchCampaignService>();
         services.AddScoped<ListingQualificationService>();
+        services.AddScoped<ReconcileSearchCampaignService>();
         return services;
     }
 

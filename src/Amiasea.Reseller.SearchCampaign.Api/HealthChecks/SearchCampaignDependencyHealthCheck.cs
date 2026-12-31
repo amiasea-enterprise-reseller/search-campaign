@@ -13,9 +13,8 @@ namespace Amiasea.Reseller.SearchCampaign.Api.HealthChecks;
 /// database and, when a messaging connection string is configured, Azure
 /// Service Bus. Each probe is retried briefly so transient startup states
 /// (emulators warming up, connections still being established) do not
-/// flap health. Database readiness means "can connect" only — schema
-/// migrations may still be running, and queries can fail normally until
-/// they complete.
+/// flap health. Database readiness also verifies that the SearchCampaign
+/// schema has been migrated, so queries do not fail with missing tables.
 /// </summary>
 public sealed class SearchCampaignDependencyHealthCheck(
     IServiceScopeFactory scopeFactory,
@@ -56,7 +55,14 @@ public sealed class SearchCampaignDependencyHealthCheck(
             {
                 await using var scope = scopeFactory.CreateAsyncScope();
                 var db = scope.ServiceProvider.GetRequiredService<SearchCampaignDbContext>();
-                return await db.Database.CanConnectAsync(cancellationToken);
+                if (!await db.Database.CanConnectAsync(cancellationToken))
+                {
+                    return false;
+                }
+
+                // Ensure schema migrations have completed.
+                _ = await db.SourceProviders.CountAsync(cancellationToken);
+                return true;
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
